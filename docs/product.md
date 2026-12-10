@@ -16,6 +16,7 @@ The CLI Agent Spec defines how a command-line tool must behave so AI agents can 
 - G-2: A conformance kit that checks a CLI against the spec at each level
 - G-3: Frameworks adopt it: the comparison matrix shows real implementations closing the gap
 - G-4: Schemas an agent or a code generator consumes directly
+- G-5: Held: CI on a pull request stays fast enough for an agent to wait on it. Threshold: median at most 3 minutes and p90 at most 10 minutes over the last 14 days, per head commit from its first run's start to its last run's end. Source: pull-request runs of the CI workflow, read by the portfolio's morning brief
 
 ## Non-goals
 
