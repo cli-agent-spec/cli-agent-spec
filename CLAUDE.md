@@ -171,3 +171,9 @@ Key routing rules:
 - Guide implementing the spec in a CLI framework → invoke /cli-agent-implement
 - Validate cross-links and spec consistency → invoke /validate-links
 - Classify a failed agent CLI call / diagnose why a CLI invocation failed → invoke /cli-agent-diagnose
+
+## Coding rules
+
+Every change follows the rules in `DEVELOPMENT.md`:
+
+@DEVELOPMENT.md
