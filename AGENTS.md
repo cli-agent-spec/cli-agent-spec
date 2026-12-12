@@ -1,5 +1,7 @@
 # AGENTS.md — Spec Editor Guide for AI Agents
 
+Coding rules for every change in this repository: `DEVELOPMENT.md` at the repository root
+
 This file is for AI agents helping to **maintain and extend the specification** — adding failure modes, requirements, and schemas. It defines conventions every editor agent must follow.
 
 If you are helping someone **implement** this specification in their own project, read [`IMPLEMENTING.md`](IMPLEMENTING.md) instead.
