@@ -1,6 +1,6 @@
 # Development rules
 
-The coding rules for this repository. Every change follows them, whoever makes it: a person, Claude Code (`CLAUDE.md` imports this file) or another agent (`AGENTS.md` points here). Rules specific to this repository are at the end.
+The coding rules for this repository. Every change follows them, whoever makes it: a person, Claude Code (`CLAUDE.md` imports this file) or another agent (`AGENTS.md` points here).
 
 ## Development environment
 
