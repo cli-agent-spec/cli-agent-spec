@@ -48,19 +48,24 @@ Include a version field in AGENTS.md that agents can compare against `<binary> -
 # AGENTS.md — My CLI
 ```
 
-Add AGENTS.md validation to CI — run a script that checks each documented flag and command against `--help` output:
+Add AGENTS.md validation to CI: run a script that checks each documented flag and command against `--help` output. [REQ-O-046](../../requirements/o-046-agents-md-ci-validation.md) publishes the full script, which reports every mismatch; this shorter one uses the same extraction and stops at the first:
 
 ```bash
 # ci/validate-agents-md.sh
-BINARY_VERSION=$(my-cli --version)
-DOC_VERSION=$(grep 'cli-version:' AGENTS.md | sed 's/.*cli-version: //')
-if [ "$BINARY_VERSION" != "$DOC_VERSION" ]; then
-  echo "AGENTS.md version $DOC_VERSION does not match binary $BINARY_VERSION"
+BINARY_VERSION=$(my-cli --version | tr -d '[:space:]')
+DOC_VERSION=$(sed -n 's|.*cli-version: *\([^[:space:]]*\).*|\1|p' AGENTS.md)
+if [ -z "$DOC_VERSION" ] || [ "$BINARY_VERSION" != "$DOC_VERSION" ]; then
+  echo "AGENTS.md version '$DOC_VERSION' does not match binary $BINARY_VERSION"
   exit 1
 fi
-# Spot-check documented flags
-for flag in $(grep -oP '\-\-[\w-]+' AGENTS.md); do
-  if ! my-cli --help 2>&1 | grep -qF -- "$flag"; then
+# Spot-check documented flags; finding none means the extraction failed
+if ! FLAGS=$(grep -oE -- '--[[:alnum:]][[:alnum:]_-]*' AGENTS.md) || [ -z "$FLAGS" ]; then
+  echo "No flags extracted from AGENTS.md"
+  exit 1
+fi
+HELP=$(my-cli --help 2>&1)
+for flag in $(printf '%s\n' "$FLAGS" | sort -u); do
+  if ! printf '%s\n' "$HELP" | grep -qF -- "$flag"; then
     echo "Flag $flag in AGENTS.md not found in --help"
     exit 1
   fi

@@ -33,21 +33,35 @@ The CLI's CI pipeline MUST include a validation step that checks AGENTS.md accur
 ```bash
 # ci/validate-agents-md.sh — run in CI on every commit touching AGENTS.md or CLI source
 
-BINARY_VERSION=$(my-cli --version | tr -d '[:space:]')
-DOC_VERSION=$(grep -oP '(?<=cli-version: )\S+' AGENTS.md | tr -d '[:space:]')
+# POSIX grep and sed only: no `grep -P`, which BSD and macOS grep lack
 
+BINARY_VERSION=$(my-cli --version | tr -d '[:space:]')
+DOC_VERSION=$(sed -n 's|.*cli-version: *\([^[:space:]]*\).*|\1|p' AGENTS.md)
+
+if [ -z "$DOC_VERSION" ]; then
+  echo "FAIL: no <!-- cli-version: --> field found in AGENTS.md"
+  exit 1
+fi
 if [ "$BINARY_VERSION" != "$DOC_VERSION" ]; then
   echo "FAIL: AGENTS.md cli-version ($DOC_VERSION) != binary version ($BINARY_VERSION)"
   exit 1
 fi
 
+# A flag starts with a letter or digit after `--`, so `|---|` and `---` rules don't match.
+# A failed or empty extraction fails the check: a broken extractor must not pass
+if ! FLAGS=$(grep -oE -- '--[[:alnum:]][[:alnum:]_-]*' AGENTS.md) || [ -z "$FLAGS" ]; then
+  echo "FAIL: no flags extracted from AGENTS.md"
+  exit 1
+fi
+HELP=$(my-cli --help 2>&1)
+
 MISMATCHES=0
 while IFS= read -r flag; do
-  if ! my-cli --help 2>&1 | grep -qF -- "$flag"; then
+  if ! printf '%s\n' "$HELP" | grep -qF -- "$flag"; then
     echo "FAIL: flag '$flag' in AGENTS.md not found in --help"
     MISMATCHES=$((MISMATCHES + 1))
   fi
-done < <(grep -oP '\-\-[\w-]+' AGENTS.md | sort -u)
+done <<< "$(printf '%s\n' "$FLAGS" | sort -u)"
 
 [ $MISMATCHES -eq 0 ] || exit 1
 echo "PASS: AGENTS.md matches binary $BINARY_VERSION"
