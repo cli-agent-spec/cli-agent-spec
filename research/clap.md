@@ -53,7 +53,7 @@ Key architectural features:
 - **Compile-time correctness**: Argument definitions, subcommand exhaustiveness, and type constraints are verified at compile time. Deployed CLIs cannot have configuration bugs that survive the build.
 - **Type safety**: Arguments are parsed directly to Rust types (`PathBuf`, `u32`, custom types via `FromStr`); no stringly-typed intermediate representation.
 - **Rich error taxonomy**: `ErrorKind` enum with variants like `InvalidValue`, `MissingRequiredArgument`, `UnknownArgument`, `TooManyValues`, etc. — far richer than any other evaluated framework.
-- **Stderr vs stdout**: Clap writes error messages and help to stderr via `clap::Error::exit()`. `print()` writes help to stdout. Applications control output via `Command::set_term_width()` and custom writers.
+- **Stderr vs stdout**: In `clap::Error::exit()` and `print()` the stream follows the error's kind, not the method. `DisplayHelp` (an explicit `--help`) and `DisplayVersion` go to stdout with exit `0`, with no TTY check; every other kind goes to stderr with exit `2`, including `DisplayHelpOnMissingArgumentOrSubcommand`, the help shown when `arg_required_else_help` is set. Applications control output via `Command::set_term_width()` and custom writers.
 - **Argument validation before execution**: Clap parses and validates all arguments before the application sees them. No execution occurs if parsing fails.
 - **Environment variable binding**: `#[arg(env = "MY_VAR")]` reads from env var with proper precedence (CLI > env); part of the `env` feature.
 - **Shell completion**: `clap_complete` generates completions at build time or runtime; `generate()` function writes to any writer.
@@ -86,7 +86,7 @@ Key architectural features:
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | `clap::Error::exit()` uses exit 2 for usage errors, exit 1 for internal errors — better taxonomy than most; but application exit codes beyond parse errors require manual `process::exit(n)`. |
 | 2 | Output Format & Parseability | ✗ | No built-in structured output; application must implement JSON/YAML mode. |
-| 3 | Stderr vs Stdout Discipline | ✓ | Clap errors go to stderr by default; help can go to stdout or stderr depending on trigger; `Command::set_term_width` and writer injection for testing; well-controlled. |
+| 3 | Stderr vs Stdout Discipline | ~ | Clap errors go to stderr with exit `2` by default, help on missing arguments (`DisplayHelpOnMissingArgumentOrSubcommand`) included; an explicit `--help` (`DisplayHelp`) and `--version` go to stdout with exit `0`, with no TTY check, so in a non-TTY the author routes help (REQ-F-048), e.g. by matching `ErrorKind::DisplayHelp` and writing `render_help()` to stderr; ✓ needs help on stderr in a non-TTY with no author work (§3 score 3), so the author work makes it `~` |
 | 4 | Verbosity & Token Cost | ~ | No built-in verbosity; `#[arg(short, long, action = ArgAction::Count)]` enables `-vvv` pattern; no framework-level log integration. |
 | 5 | Pagination & Large Output | ✗ | No pagination API. |
 | 6 | Command Composition & Piping | ~ | Subcommand tree composes well; stdin reading via `std::io::stdin()`; no pipeline DSL. |
@@ -118,7 +118,7 @@ Key architectural features:
 | 32 | Self-Update & Auto-Upgrade Behavior | ✗ | No built-in; `self_update` crate exists but is not Clap-native. |
 | 33 | Observability & Audit Trail | ~ | `tracing` crate is idiomatic Rust; no Clap-level hooks, but `tracing` integration is standard and can be initialized in pre-execution setup. |
 
-**Summary**: Native ✓: 7 | Partial ~: 13 | Missing ✗: 13
+**Summary**: Native ✓: 5 | Partial ~: 15 | Missing ✗: 13
 
 ---
 

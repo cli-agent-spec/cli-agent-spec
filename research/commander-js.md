@@ -167,7 +167,7 @@ Many real-world Commander tools use `parse()` with async handlers, creating sile
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | `CommanderError.exitCode` carries the code; parse errors exit 1; `--help`/`--version` exit 0; no usage-error vs system-error taxonomy beyond the `code` string |
 | 2 | Output Format & Parseability | ✗ | No structured output; no JSON mode; application emits whatever it chooses |
-| 3 | Stderr vs Stdout Discipline | ~ | Parse errors go to stderr via `writeErr`; help text goes to stdout by default, polluting agent stdout; `configureOutput()` can redirect both streams |
+| 3 | Stderr vs Stdout Discipline | ~ | Parse errors go to stderr via `writeErr`; an explicit `--help` goes to stdout via `writeOut` by default, with no TTY check, polluting agent stdout; in a non-TTY the author routes it (REQ-F-048) with `configureOutput()`; ✓ needs help on stderr in a non-TTY with no author work (§3 score 3), so the author work makes it `~` |
 | 4 | Verbosity & Token Cost | ✗ | No built-in verbosity flags; no `--quiet` or token-cost awareness; each application must implement independently |
 | 5 | Pagination & Large Output | ✗ | No pagination API or large-output handling |
 | 6 | Command Composition & Piping | ~ | Command tree composes well within one process; external subcommands enable pipe chains; no structured pipeline DSL |
@@ -199,7 +199,7 @@ Many real-world Commander tools use `parse()` with async handlers, creating sile
 | 32 | Self-Update & Auto-Upgrade Behavior | ✗ | No built-in; `update-notifier` is a common addition that fires network requests and prints to stderr at agent runtime |
 | 33 | Observability & Audit Trail | ✗ | No built-in tracing, structured logging, or audit hooks; `winston`/`pino` integration is entirely application concern |
 
-**Summary:** Native ✓: 0 | Partial ~: 13 | Missing ✗: 20
+**Summary:** Native ✓: 0 | Partial ~: 14 | Missing ✗: 19
 
 ---
 

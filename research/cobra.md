@@ -42,7 +42,7 @@ Cobra models CLIs as a tree of `*cobra.Command` structs. Each command has:
 ### What it handles natively
 
 - **Exit codes**: `RunE` errors → exit 1; argument validation errors → distinct exit path; `os.Exit(n)` works freely. More disciplined than Python frameworks.
-- **Stderr vs stdout**: Errors go to `cmd.ErrOrStderr()` (defaults to `os.Stderr`); normal output to `cmd.OutOrStdout()`. `SilenceUsage=true` prevents usage text from polluting stderr on errors.
+- **Stderr vs stdout**: Errors go to `cmd.ErrOrStderr()` (defaults to `os.Stderr`); normal output to `cmd.OutOrStdout()`. `SilenceUsage=true` prevents usage text from polluting stderr on errors. An explicit `--help` goes to stdout: the default `HelpFunc()` writes to `cmd.OutOrStdout()` with no TTY check, so in a non-TTY the author routes it to stderr (REQ-F-048) with `SetHelpFunc()` or `SetOut()`.
 - **Argument validation**: Built-in validators run before `Run`/`RunE`. Custom validators via `cobra.MatchAll` or custom `Args` functions. Validation failures produce clear messages.
 - **Help discoverability**: `--help` on every command; `help [command]` subcommand; structured via `Command.UsageTemplate()` and `Command.HelpTemplate()` (customizable).
 - **Shell completion**: Four shells supported natively; `ValidArgsFunction` enables dynamic completion — machine-readable list of valid values.
@@ -76,7 +76,7 @@ Cobra models CLIs as a tree of `*cobra.Command` structs. Each command has:
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | `RunE` → exit 1 for errors; argument validation → exit 1; but no taxonomy beyond 0/1 enforced by framework; `os.Exit(n)` available but requires developer discipline. |
 | 2 | Output Format & Parseability | ~ | No built-in JSON mode; but ecosystem convention (kubectl, gh) is strong enough that agents often assume `--output json` exists on well-maintained Cobra tools. |
-| 3 | Stderr vs Stdout Discipline | ✓ | `cmd.ErrOrStderr()` / `cmd.OutOrStdout()` separation enforced; `SilenceUsage=true` prevents usage text on stderr; errors routed correctly by default. |
+| 3 | Stderr vs Stdout Discipline | ~ | `cmd.ErrOrStderr()` / `cmd.OutOrStdout()` separation; `SilenceUsage=true` prevents usage text on stderr; errors routed correctly by default; `--help` goes to stdout via `cmd.OutOrStdout()` with no TTY check, so in a non-TTY the author routes it (REQ-F-048) with `SetHelpFunc()` or `SetOut()`; ✓ needs help on stderr in a non-TTY with no author work (§3 score 3), so the author work makes it `~` |
 | 4 | Verbosity & Token Cost | ~ | No built-in levels; persistent flags can propagate `--verbose`; no framework-level log-level integration. |
 | 5 | Pagination & Large Output | ✗ | No pagination API; applications must implement; no chunked-output streaming primitives. |
 | 6 | Command Composition & Piping | ~ | Tree-of-commands model composes well; stdin reading via `os.Stdin`; no pipeline DSL. |
@@ -108,7 +108,7 @@ Cobra models CLIs as a tree of `*cobra.Command` structs. Each command has:
 | 32 | Self-Update & Auto-Upgrade Behavior | ✗ | No built-in; third-party `go-selfupdate` or similar must be wired manually. |
 | 33 | Observability & Audit Trail | ~ | No built-in; but Go's structured logging ecosystem (slog, zap, zerolog) integrates cleanly; `PersistentPreRunE` can initialize a logger; no framework-level hook. |
 
-**Summary**: Native ✓: 5 | Partial ~: 17 | Missing ✗: 11
+**Summary**: Native ✓: 4 | Partial ~: 18 | Missing ✗: 11
 
 ---
 

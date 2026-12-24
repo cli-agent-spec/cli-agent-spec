@@ -137,7 +137,7 @@ Typer wraps Click entirely. Every Typer `app` is a Click `Group` or `Command` un
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | `typer.Exit(code=N)` works, but no standard convention enforced across tools; 0/1/2 are the only well-defined codes |
 | 2 | Output Format & Parseability | ✗ | No JSON/structured output mode; Rich tables are not machine-parseable; developer must implement manually |
-| 3 | Stderr vs Stdout Discipline | ~ | `echo(..., err=True)` exists; parse errors go to stderr; but no enforcement or convention for app-level output |
+| 3 | Stderr vs Stdout Discipline | ~ | `echo(..., err=True)` exists; parse errors go to stderr; but no enforcement or convention for app-level output; an explicit `--help` also goes to stdout with no TTY check (inherited from Click), and ✓ needs help on stderr in a non-TTY with no author work (§3 score 3, REQ-F-048) |
 | 4 | Verbosity & Token Cost | ✗ | No `--quiet` or `--verbose` flags built in; no output suppression mechanism; developer must add manually |
 | 5 | Pagination & Large Output | ✗ | No built-in pagination; `click.echo_via_pager()` is available but not wired in; no `--page-size` |
 | 6 | Command Composition & Piping | ~ | Commands can read stdin via `typer.Option` with `'-'` stdin convention, but no native pipe-friendliness guarantees |
