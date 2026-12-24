@@ -94,7 +94,7 @@ class ValidatePositiveInt(argparse.Action):
 
 **Exit code 2 on usage error**: This is a hard-coded POSIX convention. Every parse error — wrong type, unknown argument, missing required argument, bad choice — exits with code 2. Success exits with 0. This is the most reliable and agent-friendly behavior argparse provides.
 
-**Stderr for error output**: `parser.error()` always writes to stderr. Usage messages go to stderr. Help text (`--help`) goes to stdout by default, whether or not stdout is a TTY. That is right in a TTY only: in a non-TTY, REQ-F-048 wants the help on stderr and a JSON object on stdout. Argparse has no switch for this, so the CLI routes the help itself; `print_help(file)` takes a stream.
+**Stderr for error output**: `parser.error()` always writes to stderr. Usage messages go to stderr. Help text (`--help`) goes to stdout by default, whether or not stdout is a TTY. That is right in a TTY only: in a non-TTY, REQ-F-048 wants the help on stderr and a JSON object on stdout. Argparse has no switch for this, so the CLI routes the help itself: it overrides `print_help()`, which the help action calls without a stream, or registers its own help action. `print_help(file)` takes the stream to write to.
 
 **Type validation before logic**: `parse_args()` completes all type conversion and validation before returning to the developer. If the developer calls `parse_args()` at the top of `main()`, argument validation always precedes side effects.
 
@@ -106,7 +106,7 @@ class ValidatePositiveInt(argparse.Action):
 
 **`parse_known_args()`**: Returns unknown arguments as a list rather than erroring. Allows composable CLI tools that pass unrecognized arguments downstream.
 
-**Subcommand discoverability**: `parser.parse_args(['--help'])` exits 0 and prints all subcommands to stdout. `parser.parse_args(['subcommand', '--help'])` prints subcommand-specific help. This is reliable and consistent.
+**Subcommand discoverability**: `parser.parse_args(['--help'])` exits 0 and prints all subcommands to stdout. `parser.parse_args(['subcommand', '--help'])` prints subcommand-specific help. This is reliable and consistent, but in a non-TTY REQ-F-048 wants the text on stderr.
 
 **Warning — two bare-invocation anti-patterns**: The default `add_subparsers(required=False)` produces silent exit 0 with no output on bare invocation. Agents expect a command list; empty output fails discovery silently. Explicit `required=True` is worse: it exits 2 with "the following arguments are required: COMMAND", which agents interpret as the tool being broken. Both anti-patterns share the same fix: `required=False` combined with a default handler that prints help and exits 0. The handler routes the help by TTY, because REQ-F-068 applies REQ-F-048's stream routing to the bare call and a plain `print_help()` writes to stdout in a pipe too:
 
@@ -187,7 +187,7 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | Exit 0 on success, 2 on parse error are hardcoded and reliable; but semantic exit codes (distinguishing network failure from auth failure) require developer discipline; no framework-level convention |
 | 2 | Output Format & Parseability | ✗ | Argparse is input-only; zero output format support; developer must implement JSON/structured output entirely |
-| 3 | Stderr vs Stdout Discipline | ✓ | Error messages and usage go to stderr by default; `--help` goes to stdout by default, which is right in a TTY only; in a non-TTY the CLI has to route it itself (REQ-F-048), with `print_help(file)` |
+| 3 | Stderr vs Stdout Discipline | ✓ | Error messages and usage go to stderr by default; `--help` goes to stdout by default, which is right in a TTY only; in a non-TTY the CLI has to route it itself (REQ-F-048) by overriding `print_help()` or the help action; the mark rates the error routing |
 | 4 | Verbosity & Token Cost | ✗ | No built-in verbosity control; developer must add `--quiet`/`--verbose` manually; no token-awareness |
 | 5 | Pagination & Large Output | ✗ | No pagination support whatsoever |
 | 6 | Command Composition & Piping | ~ | `fromfile_prefix_chars` enables reading args from files; stdin readable via `FileType('-')`; but no explicit pipe-composition protocol |
@@ -227,7 +227,7 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 
 1. **No interactivity risk**: Argparse never prompts, never waits for user input, and never requires a TTY. An agent can invoke any argparse-based CLI safely without configuring stdin. This is the single most important agent-safety property, and argparse has it by design.
 
-2. **Errors stay off stdout**: Usage errors reliably go to stderr, so a bad invocation never puts prose on stdout. An explicit `--help` still prints to stdout in a pipe, unless the CLI routes it (REQ-F-048).
+2. **Errors stay off stdout**: Usage errors reliably go to stderr, so a usage error puts no prose on stdout. An explicit `--help` still prints to stdout in a pipe, unless the CLI routes it (REQ-F-048).
 
 3. **Reliable exit code 2 for parse errors**: Every malformed invocation exits with code 2 before executing any logic. Agents can detect bad invocations cheaply without inspecting stderr content.
 
