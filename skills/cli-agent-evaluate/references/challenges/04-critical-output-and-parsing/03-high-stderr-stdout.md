@@ -137,6 +137,7 @@ if result.returncode != 0 and ('Usage:' in result.stdout.decode() or 'Options:' 
 ```javascript
 import { Command } from 'commander';
 
+// Routes --help; for the bare call see guides/no-args-entry-point.md
 class AgentCommand extends Command {
     createCommand(name) { return new AgentCommand(name); }  // subcommands inherit the routing
 
@@ -158,7 +159,7 @@ const program = new AgentCommand('my-tool');
   {"ok": false, "error": {"code": "USAGE_ERROR", "message": "Missing required option --env",
    "hint": "Run with --schema for the full interface definition"}}
   ```
-- Ensure that exit-code-2 (usage error) is always accompanied by stderr-only output, never stdout output
+- Ensure that a usage error (exit `2`) never puts help or usage prose on stdout
 
 ### Evaluation
 

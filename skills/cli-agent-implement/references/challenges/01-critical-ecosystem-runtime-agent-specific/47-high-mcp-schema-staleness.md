@@ -69,7 +69,7 @@ def detect_schema_drift(tool_name: str, wrapper_schema: dict) -> list[str]:
     # Extract flags from help text using regex
     help_flags = set(re.findall(r'--(\w[\w-]*)', help_text))
     wrapper_flags = set(wrapper_schema["properties"].keys())
-    new_flags = help_flags - wrapper_flags
+    new_flags = help_flags - wrapper_flags - {"help", "schema"}  # built-ins, not wrapper parameters
     return list(new_flags)
 ```
 
