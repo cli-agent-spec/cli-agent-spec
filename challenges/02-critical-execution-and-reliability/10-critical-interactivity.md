@@ -201,8 +201,8 @@ result = subprocess.run(
 **Also pass non-interactive flags when available:**
 
 ```bash
-# Discover available flags first
-tool --help | grep -E '\-\-(yes|non-interactive|no-input|defaults|force)'
+# Discover available flags first; help is on either stream (REQ-F-048)
+tool --help 2>&1 | grep -E '\-\-(yes|non-interactive|no-input|defaults|force)'
 
 # Then call with all applicable flags
 tool deploy --yes --non-interactive

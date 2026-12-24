@@ -135,16 +135,25 @@ if result.returncode != 0 and ('Usage:' in result.stdout.decode() or 'Options:' 
 
 **For CLI authors using Commander.js:**
 ```javascript
-program.configureOutput({
-    writeOut: (str) => process.stderr.write(str),  // ✓ route help to stderr
-    writeErr: (str) => process.stderr.write(str),
-});
+import { Command } from 'commander';
+
+class AgentCommand extends Command {
+    createCommand(name) { return new AgentCommand(name); }  // subcommands inherit the routing
+
+    outputHelp(context) {
+        if (process.stdout.isTTY || context?.error) return super.outputHelp(context);
+        super.outputHelp({ error: true });  // ✓ not a TTY: help text to stderr
+        const meta = { help: true, schema_ref: `${this.name()} --schema` };
+        console.log(JSON.stringify({ ok: true, data: null, meta }));  // ✓ JSON on stdout
+    }
+}
+
+const program = new AgentCommand('my-tool');
 ```
 
 **For framework design:**
-- Route all help output to stderr by default when stdout is not a TTY
-- Never route help or usage text to stdout, regardless of TTY state
-- When `isatty(stdout) == False`, replace help display with a structured JSON error on stdout:
+- When stdout is not a TTY, route `--help` text to stderr and write one JSON object to stdout; in a TTY, help stays on stdout ([REQ-F-048](../../requirements/f-048-help-output-routing-to-stderr-in-non-tty-mode.md))
+- When stdout is not a TTY and a usage error would print help, write a structured JSON error to stdout instead:
   ```json
   {"ok": false, "error": {"code": "USAGE_ERROR", "message": "Missing required option --env",
    "hint": "Run with --schema for the full interface definition"}}

@@ -133,8 +133,8 @@ result = subprocess.run(["gh", "issue", "list", "--repo", repo], env=env, ...)
 
 **Scan the manifest or help text for scope hints before authenticating:**
 ```python
-help_text = subprocess.run(["gh", "issue", "list", "--help"],
-                           capture_output=True, text=True).stdout
+result = subprocess.run(["gh", "issue", "list", "--help"], capture_output=True, text=True)
+help_text = result.stdout + result.stderr  # help is on either stream (REQ-F-048)
 
 # Look for scope hints in help or README
 scope_hints = re.findall(r'scope[s]?[:\s]+([a-z:_,\s]+)', help_text, re.IGNORECASE)

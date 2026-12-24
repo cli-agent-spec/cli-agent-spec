@@ -1,0 +1,3 @@
+### Fixed
+
+- The agent examples that read `--help` or root help in §10, §21, §37, §47, §52, §73, §74 and §78 read stdout and stderr together, so they find the flags and commands of a CLI that follows REQ-F-048 and prints help on stderr in a pipe; §73's CI check also passes the flag to `grep` after `--`, without which it reported every flag as missing. §3, with its Commander.js example, and `challenges/checklist.md` say where help goes in a TTY and in a pipe, as REQ-F-048 does. REQ-C-032's `--help` criterion required help on stdout in every case; it now refers to REQ-F-048 (P0), which it contradicted, and adds no new rule (#153)

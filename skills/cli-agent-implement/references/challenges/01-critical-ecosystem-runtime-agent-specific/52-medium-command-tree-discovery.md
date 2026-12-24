@@ -116,8 +116,9 @@ def get_schema(tool: str) -> dict:
 
     # Fall back: collect top-level commands from --help
     result = subprocess.run([tool, "--help"], capture_output=True, text=True)
+    help_text = result.stdout + result.stderr  # help is on either stream (REQ-F-048)
     import re
-    commands = re.findall(r'^\s{2,4}(\w[\w-]*)\s', result.stdout, re.MULTILINE)
+    commands = re.findall(r'^\s{2,4}(\w[\w-]*)\s', help_text, re.MULTILINE)
     schema = {"commands": [{"name": cmd} for cmd in commands]}
     _schema_cache[tool] = schema
     return schema

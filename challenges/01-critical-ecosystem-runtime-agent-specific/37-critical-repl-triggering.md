@@ -54,8 +54,9 @@ def shell():
 ```python
 # Scan --help output for REPL-triggering flags before first invocation
 REPL_FLAGS = {"--interactive", "--shell", "--repl", "-i"}
-help_output = subprocess.run([tool, "--help"], capture_output=True).stdout.decode()
-risky_flags = [f for f in REPL_FLAGS if f in help_output]
+_help = subprocess.run([tool, "--help"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+help_text = _help.stdout + _help.stderr  # help is on either stream (REQ-F-048)
+risky_flags = [f for f in REPL_FLAGS if f in help_text]
 # Avoid those flags; set stdin=subprocess.DEVNULL to prevent stdin reads
 
 result = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)

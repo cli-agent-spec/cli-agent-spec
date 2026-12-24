@@ -149,9 +149,11 @@ def get_params_from_help(tool: str, command: str) -> list[str]:
         [tool, command, "--help"],
         capture_output=True, text=True,
     )
+    # Help is on stderr when the tool follows REQ-F-048, on stdout otherwise
+    help_text = result.stdout + result.stderr
     # Extract --flag names from help text (fragile, last resort)
     import re
-    return re.findall(r"--(\w[\w-]*)", result.stdout)
+    return re.findall(r"--(\w[\w-]*)", help_text)
 ```
 
 When available, start with root help on empty invocation to discover top-level commands, then narrow to per-command help only for the command you intend to call:
@@ -161,7 +163,7 @@ def get_root_help(tool: str) -> str:
         [tool],
         capture_output=True, text=True,
     )
-    return result.stdout
+    return result.stdout + result.stderr  # either stream, as above
 ```
 
 **Limitation:** If the tool has no `--schema` flag and help text is prose, the agent must discover parameters through trial and error — call with no arguments first to see root usage, then inspect the selected subcommand's help or error message; accept that this consumes tokens and may trigger partial side effects

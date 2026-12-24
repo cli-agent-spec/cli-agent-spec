@@ -60,7 +60,7 @@ if [ "$BINARY_VERSION" != "$DOC_VERSION" ]; then
 fi
 # Spot-check documented flags
 for flag in $(grep -oP '\-\-[\w-]+' AGENTS.md); do
-  if ! my-cli --help | grep -q "$flag"; then
+  if ! my-cli --help 2>&1 | grep -qF -- "$flag"; then
     echo "Flag $flag in AGENTS.md not found in --help"
     exit 1
   fi
