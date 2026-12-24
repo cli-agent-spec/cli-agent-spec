@@ -32,6 +32,11 @@ jobs:
       - name: Build site
         run: mkdocs build --strict
 
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Redirect the old /cli-agent-spec/ addresses to the new ones
+        run: uv run scripts/build_old_site_redirects.py site
+
       - name: Add repository metadata
         run: cp README.md LICENSE site/
 
