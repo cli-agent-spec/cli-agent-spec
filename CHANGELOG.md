@@ -11,6 +11,12 @@
 
 ## Unreleased
 
+## 1.19.0 — 2026-12-24
+
+### Changed
+
+- REQ-F-068 Help and Version Flag Purity names the stream for the root help shown on empty invocation (`tool` with no subcommand): it follows REQ-F-048's routing, so in a TTY the text goes to stdout, and in a non-TTY the text goes to stderr and stdout holds REQ-F-048's minimal JSON object, to which a CLI that emits the full response envelope adds its other fields. **Who is affected:** a CLI that prints root help on stdout in a pipe on the bare call met REQ-F-068 (P0, Level 2) before and no longer does. The conformance kit has no check for the bare call, so no kit result changes. The argparse example in `research/argparse.md` routes the help by TTY, and the ones in REQ-F-079 and §69 say that their plain `print_help()` is right in a TTY only (#151)
+
 ## 1.18.1 — 2026-12-24
 
 ### Fixed
