@@ -1234,4 +1234,4 @@ This section maps the P0 requirements from the requirements catalogue to existin
 
 ---
 
-*CLI Agent Spec v1.20 — 76 currently mapped failure modes, 12 solutions evaluated. Updated 2026-11-26.*
+*CLI Agent Spec v1.21 — 76 currently mapped failure modes, 12 solutions evaluated. Updated 2026-11-26.*

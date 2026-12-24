@@ -11,6 +11,16 @@
 
 ## Unreleased
 
+## 1.21.0 — 2026-12-24
+
+### Fixed
+
+- The site build writes redirect pages under `/cli-agent-spec/`, so the old address `https://cli-agent-spec.github.io/cli-agent-spec/...` lands on the same page of the current site (the `#fragment` kept), and an old address with no matching page lands on the home page (#160)
+
+### Fixed
+
+- The AGENTS.md validation scripts in REQ-O-046 and §73 accept a correct AGENTS.md: they read the `cli-version` field and the flags with POSIX `sed` and `grep -E` instead of `grep -P`, which macOS and BSD `grep` reject, so REQ-O-046 no longer failed the version check with an empty version; §73 no longer keeps the trailing ` -->` of `<!-- cli-version: 2.1.0 -->` in the version; a Markdown table rule or a `---` rule is no longer read as a flag; and a missing version field or no flags found now fails the check rather than passing it unchecked (#161)
+
 ## 1.20.2 — 2026-12-24
 
 ### Comparison matrix: §8 rates forced color by one rule, and argparse colors from Python 3.14 (#159)
