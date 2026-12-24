@@ -99,7 +99,7 @@ ECOSYSTEM & AGENT-SPECIFIC
   □ Ban pager invocation (echo_via_pager) in non-TTY contexts; set PAGER=cat automatically
   □ Gate REPL/shell subcommands on isatty(); return structured error if non-TTY
   □ Runtime version checked at startup; structured error with requirement/actual fields
-  □ Help text always to stderr; never to stdout in non-TTY mode
+  □ Help text to stdout in a TTY; in non-TTY mode to stderr, with one JSON object on stdout
   □ Async action handlers always awaited (parseAsync pattern); never silent void exit
   □ Update notifiers suppressed when CI=true or non-TTY; version in meta.update_available only
   □ Debug/trace modes redact sensitive fields; --trace-safe mode available

@@ -14,7 +14,7 @@ Some commands run a long-lived protocol server over stdio: `tool mcp serve` spea
 
 **The protocol name.** `protocol` is a lowercase kebab-case name, present exactly when `stdout` is `"protocol"`. The spec documents three values: `mcp-stdio` (Model Context Protocol over stdio), `lsp` (Language Server Protocol), and `dap` (Debug Adapter Protocol). A tool that serves another protocol names it in the same form; an agent that does not recognize the name does not start the command as a server it can speak to.
 
-**Before serving.** The command starts in two phases. In the first, the framework parses and validates the command's flags, and the handler prepares what it serves (opens a database, loads a configuration). Serving begins when the framework hands stdin and stdout to the protocol loop. The framework writes nothing to stdout in the first phase, not even an error: a failure there is reported on stderr and the process exits with the matching code from the command's declared `exit_codes`. In JSON mode the report is one `ResponseEnvelope` on the last line of stderr; in any other format it is the plain-text error that format gives. An invalid flag exits `2` with `ARG_ERROR` and the server never starts. `tool <cmd> --help` and `tool <cmd> --schema` print to stdout as for any command and never begin serving.
+**Before serving.** The command starts in two phases. In the first, the framework parses and validates the command's flags, and the handler prepares what it serves (opens a database, loads a configuration). Serving begins when the framework hands stdin and stdout to the protocol loop. The framework writes nothing to stdout in the first phase, not even an error: a failure there is reported on stderr and the process exits with the matching code from the command's declared `exit_codes`. In JSON mode the report is one `ResponseEnvelope` on the last line of stderr; in any other format it is the plain-text error that format gives. An invalid flag exits `2` with `ARG_ERROR` and the server never starts. Two flags end the command before either phase, as on any other command, and never begin serving: `tool <cmd> --help` writes to the streams REQ-F-048 sets, and `tool <cmd> --schema` prints to stdout.
 
 **While serving.** Once serving begins, stdout belongs to the protocol until the process exits, and stdin carries the client's messages. The framework's own diagnostics stay on stderr as plain text (REQ-F-006, REQ-F-038). A malformed or failing request is answered inside the protocol, such as with a JSON-RPC error response, and never ends the process with `2`.
 
@@ -54,7 +54,7 @@ Some commands run a long-lived protocol server over stdio: `tool mcp serve` spea
 - The framework rejects at registration a protocol command that declares any field in the list of fields that do not combine with it
 - An invalid flag exits `2` with stdout empty; in JSON mode the last line of stderr parses as a `ResponseEnvelope` with `error.code: "ARG_ERROR"`
 - A failure while preparing to serve exits with a code from the command's declared `exit_codes`, writes nothing to stdout, and in JSON mode ends stderr with the envelope
-- `tool <cmd> --help` prints help to stdout, exits `0`, and does not read stdin
+- `tool <cmd> --help` prints help on the stream REQ-F-048 sets (stdout in a TTY; stderr otherwise, with that requirement's JSON object on stdout), exits `0`, and does not read stdin
 - Once serving begins, every byte on stdout is a protocol message: a client that speaks the declared protocol reads the server's first response without skipping any line
 - A malformed request is answered with a protocol error and the server keeps running
 - Closing the server's stdin ends the process with exit `0` and no envelope on stderr
@@ -166,6 +166,7 @@ register command "release.approve":
 |-------------|------|--------------|
 | [REQ-F-004](f-004-consistent-json-response-envelope.md) | F | Specializes: the only envelope is the failure envelope on the last line of stderr |
 | [REQ-F-006](f-006-stdout-stderr-stream-enforcement.md) | F | Specializes: stdout belongs to the declared protocol |
+| [REQ-F-048](f-048-help-output-routing-to-stderr-in-non-tty-mode.md) | F | Composes: `--help` on a protocol command uses the same streams as on any other |
 | [REQ-C-031](c-031-passthrough-commands-delegate-to-another-parser.md) | C | Composes: a protocol command is never passthrough, and both put their failure envelope on the last line of stderr |
 | [REQ-F-038](f-038-verbosity-auto-quiet-in-non-tty-context.md) | F | Composes: a protocol command never declares `stderr: "child_log"` |
 | [REQ-F-054](f-054-stdin-payload-size-cap-with-input-file-fallback.md) | F | Composes: a protocol command declares no `stdin`, because stdin carries the protocol |

@@ -64,11 +64,12 @@ server.tool("_wrapper_health", {}, async () => {
 ```python
 # Parse --help output to detect new flags not in wrapper schema
 def detect_schema_drift(tool_name: str, wrapper_schema: dict) -> list[str]:
-    help_output = subprocess.run([tool_name, "--help"], capture_output=True).stdout.decode()
+    result = subprocess.run([tool_name, "--help"], capture_output=True, text=True)
+    help_text = result.stdout + result.stderr  # help is on either stream (REQ-F-048)
     # Extract flags from help text using regex
-    help_flags = set(re.findall(r'--(\w[\w-]*)', help_output))
+    help_flags = set(re.findall(r'--(\w[\w-]*)', help_text))
     wrapper_flags = set(wrapper_schema["properties"].keys())
-    new_flags = help_flags - wrapper_flags
+    new_flags = help_flags - wrapper_flags - {"help", "schema"}  # built-ins, not wrapper parameters
     return list(new_flags)
 ```
 
