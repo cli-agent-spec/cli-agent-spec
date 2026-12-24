@@ -16,7 +16,7 @@ The Python blocks build one small CLI, `notes`, with a read command and a destru
 | `--help` prints prose to stdout | JSON parsing fails | Override `print_help()` | REQ-F-048 |
 | A bare call returns silently (`required=False`), or exits `2` (`required=True`) | The first probe finds nothing | `required=False`, then print root help | REQ-F-068 |
 | A subparser's default overwrites a global option given before the command | `--format json list` prints plain text, exit `0` | `default=argparse.SUPPRESS` on every parser | REQ-F-079, [§69](../challenges/01-critical-ecosystem-runtime-agent-specific/69-high-argument-order-ambiguity.md) |
-| `allow_abbrev=True` | A guessed `--confirm` binds to `--confirm-destructive` | `allow_abbrev=False` | [§35](../challenges/01-critical-ecosystem-runtime-agent-specific/35-high-hallucination-inputs.md) |
+| `allow_abbrev=True` | A guessed `--confirm` binds to `--confirm-destructive` | `allow_abbrev=False` | Related to [§35](../challenges/01-critical-ecosystem-runtime-agent-specific/35-high-hallucination-inputs.md) |
 | `color=True` on Python 3.14 and later | Escape codes in help on a terminal, or in a pipe when `FORCE_COLOR` is set | `color=False` | REQ-F-007 |
 | A repeated option keeps its last value | One of two conflicting values is dropped silently | An action that remembers the first | REQ-F-067 |
 
@@ -78,7 +78,7 @@ BASE_EXITS = {
 
 ## Write stdout in one place
 
-Everything the process says on stdout goes through one `send()`: a result, an error, help, a timeout, a crash. That is what makes "exactly one envelope" true on every path (REQ-F-004, REQ-F-006, REQ-C-013). The lock matters because a timer thread can answer while the main thread is still working; whoever takes it first owns the answer.
+Everything the process says on stdout goes through one `send()`: a result, an error, help, a timeout, a crash. That is what makes "exactly one envelope" true on every path in JSON mode, which is the default whenever stdout is not a terminal (REQ-F-003, REQ-F-004, REQ-F-006, REQ-C-013). `--format` picks another representation for the result (REQ-O-001); an error is still an envelope in a pipe, whatever the format. The lock matters because a timer thread can answer while the main thread is still working; whoever takes it first owns the answer.
 
 ```python
 import json
@@ -87,6 +87,7 @@ import re
 import sys
 import threading
 import time
+import traceback
 from typing import Any
 
 ANSI = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\^_])|[\x1b\r]")
@@ -134,22 +135,28 @@ class Reply:
         try:
             sys.stdout.write(text)
             sys.stdout.flush()
-        except BrokenPipeError:  # `tool list | head -1`: the reader left, which is no error
+        except BrokenPipeError:  # `tool list | head -1`: the reader left, which is no error (REQ-F-014)
             os._exit(0)
+        except (OSError, ValueError):  # stdout cannot take the answer, so a second one cannot help
+            traceback.print_exc()
+            os._exit(ExitCode.GENERAL_ERROR)
 
     def render(self, envelope: dict[str, Any]) -> str:
         data, error = envelope["data"], envelope["error"]
         if error and self.format in ("plain", "tsv"):
             print(f"error [{error['code']}]: {error['message']}", file=sys.stderr)
-            return ""
+            if sys.stdout.isatty():
+                return ""
         if self.format == "json" or error or data is None:
             return json.dumps(envelope, sort_keys=True, allow_nan=False) + "\n"
         rows = data if isinstance(data, list) else [data]
         if self.format == "jsonl":
             return "".join(json.dumps(row, sort_keys=True, allow_nan=False) + "\n" for row in rows)
         separator = "\t" if self.format == "tsv" else " "
-        cells = ([v if isinstance(v, str) else json.dumps(v) for v in row.values()] for row in rows)
-        return "".join(separator.join(" ".join(c.split()) for c in line) + "\n" for line in cells)
+        lines = [[v if isinstance(v, str) else json.dumps(v) for v in row.values()] for row in rows]
+        if self.format == "tsv" and rows:
+            lines.insert(0, list(rows[0]))  # the header row
+        return "".join(separator.join(" ".join(cell.split()) for cell in line) + "\n" for line in lines)
 
 
 reply = Reply()
@@ -176,6 +183,8 @@ class AgentParser(argparse.ArgumentParser):
         if sys.version_info >= (3, 14):
             options.setdefault("color", False)
             options.setdefault("suggest_on_error", True)
+        if not sys.stdout.isatty():  # no wrapping to COLUMNS when no person reads it (REQ-F-056)
+            options.setdefault("formatter_class", lambda prog: argparse.HelpFormatter(prog, width=10_000))
         super().__init__(**options)
 
     def error(self, message: str) -> NoReturn:
@@ -291,7 +300,7 @@ tag, count = checked(Tag), checked(whole_number)
 
 An allowlist pattern such as `Tag`'s also rejects the inputs agents hallucinate, such as `../`, `%2e` and `?x=1`, without listing them (REQ-F-045).
 
-**Limitation:** `argparse` itself still stops at an unknown flag, a missing required argument or a value outside `choices=`, so one of those is reported before the values are. Its message names all missing arguments together.
+**Limitation:** `argparse` itself still stops at an unknown flag, a missing required argument or a value outside `choices=`, so one of those is reported before the values are. Its message names all missing arguments together. REQ-F-015 asks for every error in one response, so a call that mixes those mistakes falls short of it. Validating a closed set of values through `checked()` instead of `choices=` removes one of the three cases.
 
 ---
 
@@ -352,19 +361,21 @@ def command(
 
 ## Bound every run, and answer when cut short
 
-A timer thread enforces the timeout, so it fires even while the main thread is blocked on I/O (REQ-F-011, REQ-F-012). It ends the process with `os._exit()`, which skips `finally` blocks.
+A timer thread enforces the timeout, so it fires even while the main thread is blocked on I/O (REQ-F-011, REQ-F-012). It ends the process with `os._exit()`, which skips `finally` blocks. A second timer covers the reader that keeps the pipe open and never reads: the answer cannot be written then, and the process must still end.
 
 A signal raises an exception in the main thread instead. `with` and `finally` blocks then run as the command's cleanup, before the answer is written (REQ-F-013, REQ-F-069). `Cancelled` derives from `BaseException` for the reason `KeyboardInterrupt` does: no `except Exception` along the way swallows it.
 
 ```python
 import signal
-import traceback
 
 
 def start_timeout(seconds: int) -> None:
     reply.meta["timeout_ms"] = seconds * 1000
 
     def expire() -> None:
+        last_resort = threading.Timer(2, os._exit, [int(ExitCode.TIMEOUT)])
+        last_resort.daemon = True
+        last_resort.start()
         reply.send(ExitCode.TIMEOUT, error=CliError(
             "TIMEOUT", f"The command exceeded its timeout of {seconds}s.", ExitCode.TIMEOUT,
             suggestion="Rerun with a larger --timeout"))
@@ -404,8 +415,7 @@ def prepare_process() -> None:
         os.environ["NO_COLOR"] = "1"
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         os.environ.update(EDITOR="true", VISUAL="true")
-    if not sys.stdout.isatty():
-        sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", line_buffering=True)  # type: ignore[union-attr]
     sys.excepthook = on_crash
     signal.signal(signal.SIGINT, on_signal)
     signal.signal(signal.SIGTERM, on_signal)
@@ -433,14 +443,22 @@ def load() -> list[dict[str, str]]:
 
 def page(items: list[Any], args: argparse.Namespace, query: str) -> list[Any]:
     digest = hashlib.sha256(query.encode()).hexdigest()[:12]
-    start, _, bound_to = (args.cursor or f"0.{digest}").partition(".")
+    start, _, bound_to = (f"0.{digest}" if args.cursor is None else args.cursor).partition(".")
     if bound_to != digest or not re.fullmatch(r"[0-9]{1,9}", start):
         raise CliError("INVALID_CURSOR", "The cursor is malformed or belongs to another query.", ExitCode.ARG_ERROR,
                        fix_required="Rerun without --cursor to start from the first page")
-    end = int(start) + args.limit if args.limit else len(items)
-    shown, more = items[int(start):end], end < len(items)
+    asked = items[int(start):int(start) + args.limit if args.limit else None]
+    shown, cap = asked, int(os.environ.get("NOTES_MAX_OUTPUT_BYTES", 1_048_576)) - 4096  # room for the envelope
+    while len(shown) > 1 and len(json.dumps(shown)) > cap:
+        shown = shown[:len(shown) // 2]
+    end = int(start) + len(shown)
+    more = end < len(items)
+    cursor = f"{end}.{digest}" if more else None
     reply.meta["pagination"] = {"total": len(items), "returned": len(shown), "truncated": more, "has_more": more,
-                                "next_cursor": f"{end}.{digest}" if more else None}
+                                "next_cursor": cursor}
+    if len(shown) < len(asked):
+        reply.meta |= {"truncated": True, "total_count": len(items), "returned_count": len(shown),
+                       "truncation_hint": f"--limit {len(shown)} --cursor {cursor}"}
     return shown
 
 
@@ -467,6 +485,7 @@ def delete_notes(args: argparse.Namespace) -> dict[str, Any]:
 ```
 
 - Every page carries `meta.pagination`, the last one too, and the cursor names the query it came from, so it cannot continue a different one (REQ-F-018, REQ-F-019, REQ-O-003)
+- A page over 1 MiB is cut to whole items, and the cursor continues from the cut (REQ-F-052)
 - A refusal shows what the command would have done, so the agent decides with the impact in hand (REQ-O-021)
 - `effect` says what happened; a rerun after a lost response answers `noop` (REQ-C-003)
 
@@ -527,6 +546,8 @@ def main() -> NoReturn:
         code = ExitCode[name]
         reply.send(code, {"partial": True}, CliError("CANCELLED", f"The command was cancelled by {name}.", code,
                                                      context={"signal": name}))
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, signal.SIG_IGN)  # answered: a late signal must not change the exit code
     sys.exit(code)
 
 
@@ -555,18 +576,18 @@ The generator is a development tool: commit its output, and the CLI still has no
 
 | When the CLI | Do this | Serves |
 |--------------|---------|--------|
-| Can return a large value | Cap the serialized size at 1 MiB in `send()`, cut `data`, and fill `meta.truncated`, `total_count`, `returned_count` and `truncation_hint` | REQ-F-052 |
+| Returns one value that can be large by itself | Cut that value at the 1 MiB cap too; the example cuts only between items | REQ-F-052 |
+| Has a mutating command | Accept `--idempotency-key` on it | REQ-C-002, REQ-C-007 |
 | Starts a subprocess | `subprocess.run([...])` with a list, never `shell=True`; reject shell metacharacters in arguments; check every stage of a pipeline | REQ-F-044, REQ-F-062, REQ-F-065 |
 | Calls the network | Pass a finite timeout to every call, and add `--connect-timeout` | REQ-C-012 |
 | Reads stdin | Declare it, cap the read at 64 KiB, and accept `--input-file` | REQ-F-054 |
 | Would prompt or open a shell | Exit `4` when stdin is not a terminal; accept `--yes` and `--non-interactive` | REQ-F-009, REQ-F-047, REQ-C-005 |
-| Would open a browser or a window | Return the URL in `data.open_url` with `meta.headless: true` | REQ-F-057 |
+| Would open a browser or a window | Return the URL in `data.open_url`, and set `meta.headless: true` on every response in a headless environment | REQ-F-057 |
 | Authenticates | Read the token from a named environment variable, accept `--headless` and `--token-env-var`, fill `required_scopes`, and provide `check-permissions` | REQ-C-021, REQ-C-029, REQ-O-033, REQ-O-047 |
 | Has a debug or verbose mode | Redact secrets there as in normal output | REQ-F-051 |
 | Starts work that outlives the call | Return a job descriptor with the exact status and cancel commands | REQ-C-022 |
 | Writes configuration | Declare the scope, and require `--global` for a global write | REQ-C-025 |
 | Has a command too risky to run by default | Preview unless `--live` or the declared confirm flag is given | REQ-O-048 |
-| Wraps prose on stderr to the terminal width | Turn wrapping off when stdout is not a terminal; `argparse` help follows `COLUMNS` | REQ-F-056 |
 
 ---
 
