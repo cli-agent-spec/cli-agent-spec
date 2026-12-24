@@ -144,7 +144,10 @@ class Reply:
     def render(self, envelope: dict[str, Any]) -> str:
         data, error = envelope["data"], envelope["error"]
         if error and self.format in ("plain", "tsv"):
-            print(f"error [{error['code']}]: {error['message']}", file=sys.stderr)
+            try:
+                print(f"error [{error['code']}]: {error['message']}", file=sys.stderr, flush=True)
+            except BrokenPipeError:  # nobody reads stderr: drop the line, the envelope still answers
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stderr.fileno())
             if sys.stdout.isatty():
                 return ""
         if self.format == "json" or error or data is None:
