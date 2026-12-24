@@ -95,7 +95,7 @@ import argparse, json, sys
 
 class Parser(argparse.ArgumentParser):
     def print_help(self, file=None):
-        if sys.stdout.isatty():
+        if file is not None or sys.stdout.isatty():
             super().print_help(file)
             return
         super().print_help(sys.stderr)
@@ -171,9 +171,17 @@ fn main() -> io::Result<()> {
 
 ### Cobra (Go)
 
-Cobra calls the root command's `Run` or `RunE` when no subcommand is given. Set it to print help, and wrap the root's help function: every subcommand inherits it, so `--help` is routed too.
+Cobra calls the root command's `Run` or `RunE` when no subcommand is given. Set it to print help, and wrap the root's help function: every subcommand inherits it, so `--help` is routed too. Unlike `--help`, the bare call runs `cobra.OnInitialize` and `PersistentPreRun` hooks, so keep config and credential setup out of them.
 
 ```go
+import (
+    "fmt"
+    "os"
+
+    "github.com/spf13/cobra"
+    "golang.org/x/term"
+)
+
 var rootCmd = &cobra.Command{
     Use:   "my-tool",
     Short: "Brief description",
@@ -185,7 +193,7 @@ var rootCmd = &cobra.Command{
 func init() {
     printHelp := rootCmd.HelpFunc()
     rootCmd.SetHelpFunc(func(cmd *cobra.Command, args []string) {
-        if term.IsTerminal(int(os.Stdout.Fd())) { // golang.org/x/term
+        if term.IsTerminal(int(os.Stdout.Fd())) {
             printHelp(cmd, args)
             return
         }
@@ -253,24 +261,24 @@ Three checks that must all pass before a CLI is considered agent-accessible:
 
 The clean environment check is not optional — REQ-F-068 requires that the empty-invocation path follows the same purity guarantees as `--help`. No config directory creation, no schema migration, no credential check.
 
-The non-TTY check is the one an agent sees: REQ-F-048 moves the help to stderr there and keeps stdout parseable.
+The non-TTY check is the one an agent sees: with the streams of REQ-F-048, the help is on stderr there and stdout stays parseable.
 
 ---
 
 ## For Agent Builders
 
-Agents cannot control whether the CLIs they use follow this spec. The defensive first-contact probe handles both the clean case and the error case, and finds the help whether the CLI prints it on stdout or, as REQ-F-048 asks, on stderr with JSON on stdout:
+Agents cannot control whether the CLIs they use follow this spec. The defensive first-contact probe handles both the clean case and the error case, and finds the help whether the CLI prints it on stdout or, with the streams of REQ-F-048, on stderr with JSON on stdout:
 
 ```python
 import json, re, subprocess
 
 def find_commands(result: subprocess.CompletedProcess) -> list[str]:
+    find = re.compile(r'^\s{2,4}(\w[\w-]*):?\s', re.MULTILINE).findall
     try:
         json.loads(result.stdout)
-        help_text = result.stderr  # JSON on stdout: the help is on stderr (REQ-F-048)
     except json.JSONDecodeError:
-        help_text = result.stdout
-    return re.findall(r'^\s{2,4}(\w[\w-]*)\s', help_text, re.MULTILINE)
+        return find(result.stdout) or find(result.stderr)
+    return find(result.stderr)  # JSON on stdout: the help is on stderr (REQ-F-048)
 
 def probe_cli(tool: str) -> dict:
     # Attempt 1 — bare invocation
@@ -299,7 +307,7 @@ def probe_cli(tool: str) -> dict:
 
 `stdin=subprocess.DEVNULL` must be set on every invocation — not just the probe. Without it, the subprocess inherits the agent's own stdin. Any tool that silently falls back to stdin (§50) will consume it, corrupting the agent's input stream.
 
-**Limitation:** The `--help` fallback is not guaranteed. Some tools run credential or config checks before argument parsing and exit non-zero even on `--help`. If both probes fail, classify the tool as "unknown interface" and surface the failure to the caller rather than proceeding with guessed invocations.
+**Limitation:** The pattern reads any indented word as a command, so a description or a usage line can add a false one; check a name with `<tool> <command> --help` before relying on it. The `--help` fallback is not guaranteed. Some tools run credential or config checks before argument parsing and exit non-zero even on `--help`. If both probes fail, classify the tool as "unknown interface" and surface the failure to the caller rather than proceeding with guessed invocations.
 
 ---
 
