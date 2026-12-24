@@ -9,6 +9,7 @@ description: Guide implementing the CLI Agent Spec specification in a CLI framew
 
 - Requires a CLI framework project to implement into
 - Requires language-specific codegen tools when schema type generation is requested
+- Requires `git` and `uv` to run the conformance kit in Step 5
 
 Guide an agent through implementing the CLI Agent Spec specification.
 
@@ -46,6 +47,9 @@ Ask (if not already provided):
 - What language and framework is being implemented?
 - Is this a new framework or extending an existing one?
 - Which tier to start from? (Default: always REQ-F first)
+- Which conformance level is the target? (Default: Level 1 first; see [`references/requirements/levels.md`](references/requirements/levels.md))
+
+When the target is a Python CLI that uses `argparse`, or a Python CLI that must have no third-party dependencies, read [`references/guides/python-argparse.md`](references/guides/python-argparse.md) before Step 2. It shows a standard-library technique for the Level 1 and Level 2 requirements and the `argparse` defaults to change. It is guidance: the requirement files decide, and its snippets are examples to adapt, not modules to copy in.
 
 ---
 
@@ -105,6 +109,15 @@ For each requirement file at `references/requirements/<id>.md`:
 ## Step 5 — Verify
 
 When a tier is complete, re-read every requirement's **Acceptance Criteria** in that tier and confirm each bullet passes. Use **Wire Format** examples as test fixtures.
+
+When every requirement of the target level is done (a level takes some from each tier), run the conformance kit, which checks from outside what a machine can verify. The skill does not bundle it, so take it from the spec repository:
+
+1. Clone the spec outside the target project: `git clone https://github.com/cli-agent-spec/cli-agent-spec`, or update an existing checkout to the latest release
+2. Write a profile for the target CLI as `conformance/README.md` there describes, with `read`, `invalid` and `destructive` probes and, for Level 3, a `manifest` command and `stream` probes. Probes run the real command, so point them at a sandbox or test data
+3. From the folder the profile's `command` is relative to, run `uv run --project <spec> <spec>/conformance/run.py profile.json`, where `<spec>` is the checkout
+4. Fix every failure and rerun until the kit exits `0` and the target level reads `pass`. `incomplete` means the profile lacks a probe kind, not that the level passed
+
+Report the kit's result with the spec version and the date. A `pass` is necessary, not sufficient: requirements the kit cannot see still need their acceptance criteria read against the code.
 
 ---
 
