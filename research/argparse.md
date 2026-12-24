@@ -94,7 +94,7 @@ class ValidatePositiveInt(argparse.Action):
 
 **Exit code 2 on usage error**: This is a hard-coded POSIX convention. Every parse error — wrong type, unknown argument, missing required argument, bad choice — exits with code 2. Success exits with 0. This is the most reliable and agent-friendly behavior argparse provides.
 
-**Stderr for error output**: `parser.error()` always writes to stderr. Usage messages go to stderr. Help text (`--help`) goes to stdout. This separation is correct and consistent.
+**Stderr for error output**: `parser.error()` always writes to stderr. Usage messages go to stderr. Help text (`--help`) goes to stdout by default, whether or not stdout is a TTY. That is right in a TTY only: in a non-TTY, REQ-F-048 wants the help on stderr and a JSON object on stdout. Argparse has no switch for this, so the CLI routes the help itself; `print_help(file)` takes a stream.
 
 **Type validation before logic**: `parse_args()` completes all type conversion and validation before returning to the developer. If the developer calls `parse_args()` at the top of `main()`, argument validation always precedes side effects.
 
@@ -187,7 +187,7 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | Exit 0 on success, 2 on parse error are hardcoded and reliable; but semantic exit codes (distinguishing network failure from auth failure) require developer discipline; no framework-level convention |
 | 2 | Output Format & Parseability | ✗ | Argparse is input-only; zero output format support; developer must implement JSON/structured output entirely |
-| 3 | Stderr vs Stdout Discipline | ✓ | Error messages and usage go to stderr; help goes to stdout; this separation is hard-coded and correct |
+| 3 | Stderr vs Stdout Discipline | ✓ | Error messages and usage go to stderr by default; `--help` goes to stdout by default, which is right in a TTY only; in a non-TTY the CLI has to route it itself (REQ-F-048), with `print_help(file)` |
 | 4 | Verbosity & Token Cost | ✗ | No built-in verbosity control; developer must add `--quiet`/`--verbose` manually; no token-awareness |
 | 5 | Pagination & Large Output | ✗ | No pagination support whatsoever |
 | 6 | Command Composition & Piping | ~ | `fromfile_prefix_chars` enables reading args from files; stdin readable via `FileType('-')`; but no explicit pipe-composition protocol |
@@ -219,7 +219,7 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 | 32 | Self-Update & Auto-Upgrade Behavior | ✗ | No self-update; ships with Python, updated via Python releases only |
 | 33 | Observability & Audit Trail | ✗ | No request IDs, trace IDs, structured logs, or audit hooks |
 
-**Summary counts**: Native ✓: 6 | Partial ~: 7 | Missing ✗: 20
+**Summary counts**: Native ✓: 5 | Partial ~: 6 | Missing ✗: 22
 
 ---
 
@@ -227,7 +227,7 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 
 1. **No interactivity risk**: Argparse never prompts, never waits for user input, and never requires a TTY. An agent can invoke any argparse-based CLI safely without configuring stdin. This is the single most important agent-safety property, and argparse has it by design.
 
-2. **Correct stderr/stdout separation**: Error output reliably goes to stderr; normal output goes to stdout. An agent can unconditionally treat stdout as data and stderr as diagnostics without per-tool configuration.
+2. **Errors stay off stdout**: Usage errors reliably go to stderr, so a bad invocation never puts prose on stdout. An explicit `--help` still prints to stdout in a pipe, unless the CLI routes it (REQ-F-048).
 
 3. **Reliable exit code 2 for parse errors**: Every malformed invocation exits with code 2 before executing any logic. Agents can detect bad invocations cheaply without inspecting stderr content.
 
@@ -273,4 +273,4 @@ Without `set_defaults`, argparse silently does nothing on bare invocation, which
 
 ## Verdict
 
-Argparse earns more native passes than Typer on the 33-challenge rubric (6 vs. 0) because its narrow scope accidentally produces agent-friendly properties: no interactivity, plain-text output, correct stderr/stdout routing, reliable exit codes, zero ANSI. However, this is the floor, not the ceiling. Argparse's scope ends precisely at the boundary of argument parsing, leaving everything agents actually need — structured output, semantic error codes, timeouts, retry hints, schema export, signal handling — entirely to the developer. In practice, an argparse-based CLI is only as agent-friendly as its developer made it, and most developers did not design for agent callers. The framework's greatest practical strength for agents is the absence of bad behaviors (no prompts, no color leakage, no hidden dependencies), rather than the presence of good ones. Argparse is the safest default for agent consumption because it constrains itself, but it provides no meaningful infrastructure for the agent-compatibility challenges that matter most.
+Argparse earns more native passes than Typer on the 33-challenge rubric (5 vs. 0) because its narrow scope accidentally produces agent-friendly properties: no interactivity, plain-text output, errors on stderr, reliable exit codes, zero ANSI. However, this is the floor, not the ceiling. Argparse's scope ends precisely at the boundary of argument parsing, leaving everything agents actually need — structured output, semantic error codes, timeouts, retry hints, schema export, signal handling — entirely to the developer. In practice, an argparse-based CLI is only as agent-friendly as its developer made it, and most developers did not design for agent callers. The framework's greatest practical strength for agents is the absence of bad behaviors (no prompts, no color leakage, no hidden dependencies), rather than the presence of good ones. Argparse is the safest default for agent consumption because it constrains itself, but it provides no meaningful infrastructure for the agent-compatibility challenges that matter most.
