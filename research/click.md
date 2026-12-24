@@ -71,7 +71,7 @@ Click intentionally does **not** provide: structured JSON output, timeout enforc
 |---|-----------|--------|--------|
 | 1 | Exit Codes & Status Signaling | ~ | `UsageError` maps to exit 2; `Exit(n)` works; but codes above 2 require manual discipline. `standalone_mode=False` needed for fine-grained control. |
 | 2 | Output Format & Parseability | ✗ | No structured output mode; free-form text by default; JSON requires manual implementation per command. |
-| 3 | Stderr vs Stdout Discipline | ~ | `click.echo(err=True)` exists; usage errors go to stderr; but no enforcement — app can mix streams accidentally. |
+| 3 | Stderr vs Stdout Discipline | ~ | `click.echo(err=True)` exists; usage errors go to stderr; but no enforcement — app can mix streams accidentally; an explicit `--help` also goes to stdout with no TTY check, and ✓ needs help on stderr in a non-TTY with no author work (§3 score 3, REQ-F-048) |
 | 4 | Verbosity & Token Cost | ✗ | No built-in verbosity framework; each app must implement `--verbose`/`--quiet`; no token-cost awareness. |
 | 5 | Pagination & Large Output | ✗ | `echo_via_pager()` opens a human pager (bad for agents); no chunked/streaming output API. |
 | 6 | Command Composition & Piping | ~ | Groups and chaining work well for humans; no stdin→stdout streaming pipeline primitives beyond Python file objects. |

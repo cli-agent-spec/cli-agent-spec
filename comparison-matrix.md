@@ -61,7 +61,7 @@ Rows are the 76 currently mapped failure modes (severity and frequency for prior
 | **Part I: Output & Parsing** |
 | 1 | Exit Codes & Status Signaling | Crit | V.Common | ~ | ~ | ~ | ✗ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ✗ |
 | 2 | Output Format & Parseability | Crit | V.Common | ✗ | ✗ | ✗ | ✗ | ~ | ~ | ~ | ✗ | ✗ | ✓ | ~ | ✓ |
-| 3 | Stderr vs Stdout Discipline | High | V.Common | ✓ | ~ | ~ | ✗ | ✗ | ✗ | ✓ | ✓ | ~ | ~ | ~ | ✗ |
+| 3 | Stderr vs Stdout Discipline | High | V.Common | ~ | ~ | ~ | ✗ | ✗ | ✗ | ~ | ~ | ~ | ~ | ~ | ✗ |
 | 4 | Verbosity & Token Cost | Med | V.Common | ✗ | ✗ | ✗ | ✗ | ~ | ✗ | ~ | ~ | ✗ | ~ | ~ | ✓ |
 | 5 | Pagination & Large Output | High | Common | ✗ | ✗ | ✗ | ✗ | ✗ | ~ | ✗ | ✗ | ✗ | ~ | ✗ | ✓ |
 | 6 | Command Composition & Piping | Med | Common | ~ | ~ | ~ | ~ | ✗ | ✗ | ~ | ~ | ~ | ✗ | ✗ | ~ |
@@ -169,12 +169,12 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 | mcp | 28 | 31 | 17 | **57.2%** |
 | openapi | 17 | 29 | 30 | **41.4%** |
 | pydantic | 18 | 25 | 33 | **40.1%** |
-| clap | 13 | 33 | 30 | **38.8%** |
-| cobra | 11 | 36 | 29 | **38.2%** |
+| clap | 12 | 34 | 30 | **38.2%** |
+| cobra | 10 | 37 | 29 | **37.5%** |
 | agentyper | 10 | 25 | 41 | **29.6%** |
 | jpoehnelt-scale | 12 | 21 | 43 | **29.6%** |
-| argparse | 9 | 18 | 49 | **23.7%** |
 | click | 2 | 32 | 42 | **23.7%** |
+| argparse | 8 | 19 | 49 | **23.0%** |
 | commander-js | 1 | 30 | 45 | **21.1%** |
 | typer | 3 | 23 | 50 | **19.1%** |
 | python-fire | 1 | 9 | 66 | **7.2%** |
@@ -186,21 +186,25 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 | 1 | mcp | 28 | 31 | 17 | **57.2%** |
 | 2 | openapi | 17 | 29 | 30 | **41.4%** |
 | 3 | pydantic | 18 | 25 | 33 | **40.1%** |
-| 4 | clap | 13 | 33 | 30 | **38.8%** |
-| 5 | cobra | 11 | 36 | 29 | **38.2%** |
+| 4 | clap | 12 | 34 | 30 | **38.2%** |
+| 5 | cobra | 10 | 37 | 29 | **37.5%** |
 | 6 | agentyper | 10 | 25 | 41 | **29.6%** |
 | 6 | jpoehnelt-scale | 12 | 21 | 43 | **29.6%** |
-| 8 | argparse | 9 | 18 | 49 | **23.7%** |
 | 8 | click | 2 | 32 | 42 | **23.7%** |
+| 9 | argparse | 8 | 19 | 49 | **23.0%** |
 | 10 | commander-js | 1 | 30 | 45 | **21.1%** |
 | 11 | typer | 3 | 23 | 50 | **19.1%** |
 | 12 | python-fire | 1 | 9 | 66 | **7.2%** |
 
-**Key observations (§79 update, current scores):**
+**Key observations (§3 help-stream update, current scores):**
+- **§3 is rated by the legend as written**: ✓ means no author effort, and §3's score 3 needs `--help` on stderr in a non-TTY (REQ-F-048). argparse, cobra, and clap print an explicit `--help` to stdout with no TTY check, as commander-js does, so all four are now ~ and no solution earns ✓ for §3
+- **argparse falls to #9** (23.7% → 23.0%), one place below click, which it tied at #8; clap (38.8% → 38.2%) and cobra (38.2% → 37.5%) keep #4 and #5
+- No solution exceeds 58% coverage across 76 currently mapped failure modes
+
+**Key observations (§79 update):**
 - **The ranking is unchanged.** §79 is ✗ for every solution except MCP (~), so each score falls by the larger denominator alone; `scripts/validate_links.py` now recomputes both tables from the Part 1 cells and fails when a row or a score drifts
 - **MCP stays #1 at 57.2%** — `notifications/progress` reports monotonic progress and can reset the client's timeout clock, but the call still blocks until the result, and nothing hands the work off or checkpoints it
 - **§79 joins the universally missing list**: no solution bounds a call by the caller's budget, continues the work in the background, or resumes the identical invocation from a checkpoint
-- No solution exceeds 58% coverage across 76 currently mapped failure modes
 
 **Key observations (§75–78 update):**
 - **Scores are now computed from the Part 1 cells.** The previous table had drifted from the matrix (it credited MCP with 28 ✓ / 27 ~ when its column held 26 / 28, and ranked pydantic above openapi); both tables above are regenerated from the rows
@@ -245,10 +249,10 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 
 ### §3. Stderr vs Stdout Discipline
 
-- **Best covered by:** argparse (✓), cobra (✓), clap (✓)
-- **Partially covered by:** typer, click, commander-js, mcp, agentyper
-- **Gap in all solutions:** Partial. The three strong performers enforce it by design. MCP uses the protocol boundary (JSON-RPC on stdout, stderr for logging) rather than stream separation. Python frameworks handle error routing but not application-level output discipline.
-- **Key insight:** Stream discipline is solvable at the framework level — the solutions that get it right do so through APIs that route stdout and stderr correctly by default.
+- **Best covered by:** None achieves ✓
+- **Partially covered by:** argparse, typer, click, cobra, clap, commander-js, mcp, agentyper
+- **Gap in all solutions:** Yes. Every parser framework sends parse errors to stderr by default, and argparse, cobra, and clap route them well, but all of them print an explicit `--help` to stdout with no TTY check, so in a pipe the author has to route help to stderr (REQ-F-048). MCP uses the protocol boundary (JSON-RPC on stdout, stderr for logging) rather than stream separation. Python frameworks handle error routing but not application-level output discipline.
+- **Key insight:** Stream discipline is solvable at the framework level: cobra's `cmd.ErrOrStderr()` / `cmd.OutOrStdout()` already route errors correctly by default, and a framework that also checks the TTY before writing help would earn ✓.
 
 ---
 
@@ -951,6 +955,7 @@ These failure modes have no solution with a ✓ rating.
 | # | Failure mode | Best Partial | Gap to ✓ |
 |---|-----------|-------------|----------|
 | 1 | Exit Codes | argparse, clap (0/2 taxonomy) | Full 9-code table + named constants + enforcement |
+| 3 | Stderr vs Stdout Discipline | argparse, cobra, clap (errors on stderr) | Route `--help` to stderr when stdout is not a TTY, on top of the `cmd.ErrOrStderr()` / `cmd.OutOrStdout()` pattern |
 | 6 | Command Composition & Piping | python-fire (chaining), cobra | Structured pipe protocol with stable output contracts |
 | 7 | Output Non-Determinism | pydantic (deterministic `model_dump`) | `data`/`meta` separation + stable sort declarations |
 | 10 | Interactivity & TTY | argparse (structural), agentyper (active) | Framework-wide `--answers` pattern + `isatty()` as default |
@@ -964,7 +969,6 @@ These failure modes have no solution with a ✓ rating.
 | # | Failure mode | Solutions with ✓ | Recommendation |
 |---|-----------|-----------------|----------------|
 | 14 | Argument Validation Before Side Effects | argparse, click, pydantic, cobra, clap, agentyper | Adopt pydantic validation + two-phase enforcement |
-| 3 | Stderr vs Stdout Discipline | argparse, cobra, clap | Adopt the `cmd.ErrOrStderr()` / `cmd.OutOrStdout()` pattern |
 | 9 | Binary & Encoding Safety | cobra, clap, mcp | Adopt base64 for binary fields; Rust/Go type guarantees; UTF-8 sanitization |
 | 21 | Schema & Help Discoverability | pydantic, openapi, mcp, agentyper, jpoehnelt-scale | Adopt JSON Schema via `model_json_schema()` + `--schema` flag |
 | 27 | Platform & Shell Portability | argparse, cobra, clap, mcp | Python stdlib or static binary distribution; protocol-level portability |
@@ -982,7 +986,7 @@ These failure modes have no solution with a ✓ rating.
 **What they're good at:**
 - Argument parsing, type coercion, and help generation
 - Validation before execution (all except python-fire)
-- Stream separation (cobra, clap, argparse)
+- Error routing to stderr (cobra, clap, argparse); help still goes to stdout in a pipe
 - Shell portability (all)
 - Low barrier to entry for command authors
 
