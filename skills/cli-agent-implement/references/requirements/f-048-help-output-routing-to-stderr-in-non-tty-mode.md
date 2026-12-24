@@ -63,4 +63,5 @@ Usage: tool deploy [OPTIONS]
 | [REQ-F-004](f-004-consistent-json-response-envelope.md) | F | Provides: the stdout JSON indicator follows the response envelope shape |
 | [REQ-F-038](f-038-verbosity-auto-quiet-in-non-tty-context.md) | F | Composes: quiet mode and help routing are both applied at the same non-TTY detection point |
 | [REQ-F-047](f-047-repl-mode-prohibition-in-non-tty-context.md) | F | Composes: REPL prohibition and help routing are both non-TTY hardening measures |
+| [REQ-F-068](f-068-help-and-version-flag-purity.md) | F | Composes: the help shown on empty invocation follows the stream routing set here |
 | [REQ-C-015](c-015-commands-declare-input-and-output-schema.md) | C | Provides: `--schema` flag is the machine-readable complement to `--help` |
