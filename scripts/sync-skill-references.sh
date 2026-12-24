@@ -67,6 +67,9 @@ copy "$REPO_ROOT/schemas/" \
 copy "$REPO_ROOT/guides/unix-naming-conventions.md" \
      "$REPO_ROOT/skills/cli-agent-implement/references/guides/unix-naming-conventions.md"
 
+copy "$REPO_ROOT/guides/python-argparse.md" \
+     "$REPO_ROOT/skills/cli-agent-implement/references/guides/python-argparse.md"
+
 copy "$REPO_ROOT/IMPLEMENTING.md" \
      "$REPO_ROOT/skills/cli-agent-implement/references/IMPLEMENTING.md"
 
