@@ -11,6 +11,27 @@
 
 ## Unreleased
 
+## 1.20.0 — 2026-12-24
+
+### Added
+
+- `guides/python-argparse.md`: how to meet Levels 1 and 2 with `argparse` and the standard library, one short technique per requirement, with an example that passes the conformance kit. `cli-agent-implement` reads it when the target is Python with `argparse` or must have no dependencies, and its verify step now runs the kit (#146)
+
+### Fixed
+
+- The no-args row in `guides/index.md` no longer calls `required=True` the argparse default; the default is `required=False`, which prints nothing on a bare call (#146)
+
+### Fixed
+
+- REQ-C-032's `--help` criterion required help on stdout in every case, which contradicted REQ-F-048 (P0). It now refers to REQ-F-048 for where help goes and adds no new rule (#153)
+- The agent examples that read `--help` or root help in §10, §21, §37, §47, §52, §73, §74 and §78 read stdout and stderr together, so they find the flags and commands of a CLI that follows REQ-F-048 and prints help on stderr in a pipe. §73's CI check also passes the flag to `grep` after `--`; without it `grep` read the flag as its own option and flags that exist were reported as missing (#153)
+- §3, with its Commander.js example, and `challenges/checklist.md` say where help goes in a TTY and in a pipe, as REQ-F-048 does (#153)
+
+### Fixed
+
+- REQ-O-046's CI script passes `--` to `grep` before the flag it looks for, so a flag that `--help` lists is found; without it `grep` read the flag as its own option, so a flag `grep` doesn't know, such as `--dry-run`, was reported missing, and one it does know, such as `--version`, could pass unchecked (#155)
+- `research/argparse.md` no longer calls help on stdout correct: argparse prints `--help` to stdout by default, which is right in a TTY only, and in a non-TTY a CLI routes it itself, as REQ-F-048 requires. Its summary counts now match its own table: 5 native, 6 partial, 22 missing instead of 6, 7, 20 (#155)
+
 ## 1.19.0 — 2026-12-24
 
 ### Changed
