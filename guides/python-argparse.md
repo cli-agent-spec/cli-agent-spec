@@ -199,9 +199,13 @@ class AgentParser(argparse.ArgumentParser):
     def print_help(self, file: Any = None) -> None:
         if sys.stdout.isatty():
             sys.stdout.write(self.format_help())
-        else:
+            return
+        try:
             sys.stderr.write(self.format_help())
-            reply.send(ExitCode.SUCCESS, help=True, schema_ref=f"{self.prog} --schema")
+            sys.stderr.flush()
+        except BrokenPipeError:  # nobody reads stderr: drop the text, still answer on stdout (REQ-F-014)
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stderr.fileno())
+        reply.send(ExitCode.SUCCESS, help=True, schema_ref=f"{self.prog} --schema")
 ```
 
 `--help` calls `print_help()`, and so does the bare call below, so both follow REQ-F-048: a person at a terminal reads the text on stdout, and an agent gets the text on stderr and an envelope on stdout.
