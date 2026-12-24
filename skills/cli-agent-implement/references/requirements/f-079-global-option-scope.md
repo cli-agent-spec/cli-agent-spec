@@ -74,10 +74,13 @@ common = argparse.ArgumentParser(add_help=False)
 common.add_argument("--format", choices=["json", "text"], default=argparse.SUPPRESS)
 
 root = argparse.ArgumentParser(parents=[common])
-sub = root.add_subparsers(dest="command", required=True)
+sub = root.add_subparsers(dest="command", required=False)
 sub.add_parser("list", parents=[common])
 
 args = root.parse_args()
+if args.command is None:                # bare call: root help, exit 0 (REQ-F-068)
+    root.print_help()
+    raise SystemExit(0)
 fmt = getattr(args, "format", "json")   # default applied once, after parsing
 
 # Cobra (Go): register on the root as a persistent flag
