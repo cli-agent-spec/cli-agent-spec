@@ -70,7 +70,7 @@ sub = root.add_subparsers(dest="command", required=False)
 sub.add_parser("list", parents=[common])
 args = root.parse_args()
 if args.command is None:                 # bare call: root help, exit 0 (REQ-F-068)
-    root.print_help()                    # covers a TTY only; in a pipe, route the text as REQ-F-048 says
+    root.print_help()                    # right in a TTY only; in a pipe: text to stderr, JSON to stdout (REQ-F-048)
     raise SystemExit(0)
 fmt = getattr(args, "format", "json")    # default applied once, after parsing
 ```
