@@ -209,7 +209,7 @@ From the agent's perspective (what the LLM sees and interacts with):
 | 5 | Pagination & Large Output | ~ | `tools/list` is paginated; individual tool results are single responses — servers must handle large outputs internally |
 | 6 | Command Composition & Piping | ✗ | No built-in pipe or composition primitives; chaining is the agent's responsibility outside the protocol |
 | 7 | Output Non-Determinism | ✗ | No annotation or mechanism to declare output is non-deterministic, time-varying, or random |
-| 8 | ANSI & Color Code Leakage | ✓ | Responses are typed JSON content, never raw terminal output; ANSI codes cannot appear by design |
+| 8 | ANSI & Color Code Leakage | ✓ | Responses are typed JSON content, never raw terminal output; ANSI codes cannot appear by design; there is no terminal to detect and no force-color setting, so the matrix's forced-color rule does not apply |
 | 9 | Binary & Encoding Safety | ✓ | Binary data is base64-encoded in `blob`/`data` JSON fields; no raw binary framing reaches the agent |
 | 10 | Interactivity & TTY Requirements | ~ | Elicitation primitive allows server to request user input through the client, but complex interactive TUI workflows are unsupported |
 | 11 | Timeouts & Hanging Processes | ~ | Spec recommends per-request timeouts with cancellation notifications; no standard timeout field or server-side enforcement |

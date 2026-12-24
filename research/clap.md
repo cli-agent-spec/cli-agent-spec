@@ -91,7 +91,7 @@ Key architectural features:
 | 5 | Pagination & Large Output | ✗ | No pagination API. |
 | 6 | Command Composition & Piping | ~ | Subcommand tree composes well; stdin reading via `std::io::stdin()`; no pipeline DSL. |
 | 7 | Output Non-Determinism | ✗ | No framework controls; Rust HashMap iteration is non-deterministic; apps must sort. |
-| 8 | ANSI & Color Code Leakage | ✓ | `ColorChoice::Auto` detects TTY and strips ANSI; `--color=never` can be wired; `clap::builder::styling` for customization; best-in-class ANSI handling among evaluated frameworks. |
+| 8 | ANSI & Color Code Leakage | ✓ | `ColorChoice::Auto` (the default) writes help and errors through `anstream`, which strips ANSI when the stream is not a terminal and honors `NO_COLOR`, `CLICOLOR=0` and `TERM=dumb`; `CLICOLOR_FORCE` forces color into a pipe and `NO_COLOR` wins over it; `FORCE_COLOR` is not read; `ColorChoice::Always` or a wired `--color=always` is a deliberate force, not leakage, under the matrix's forced-color rule; `--color=never` can be wired; best-in-class ANSI handling among evaluated frameworks |
 | 9 | Binary & Encoding Safety | ✓ | Rust strings are valid UTF-8 by definition; `OsString` / `OsStr` for platform-native paths; binary-safe I/O via `Write` trait; strong encoding guarantees. |
 | 10 | Interactivity & TTY Requirements | ~ | No built-in prompting; `dialoguer` crate is ecosystem solution; Clap itself has no blocking prompts — it either parses args or exits. No accidental blocking. |
 | 11 | Timeouts & Hanging Processes | ~ | Async-friendly with `tokio`; `tokio::time::timeout` wraps async handlers cleanly; no built-in sync timeout. |

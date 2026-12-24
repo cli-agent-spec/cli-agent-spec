@@ -81,7 +81,7 @@ Cobra models CLIs as a tree of `*cobra.Command` structs. Each command has:
 | 5 | Pagination & Large Output | ✗ | No pagination API; applications must implement; no chunked-output streaming primitives. |
 | 6 | Command Composition & Piping | ~ | Tree-of-commands model composes well; stdin reading via `os.Stdin`; no pipeline DSL. |
 | 7 | Output Non-Determinism | ✗ | No framework controls for output ordering; Go map iteration is randomized by design — apps must sort explicitly. |
-| 8 | ANSI & Color Code Leakage | ~ | No built-in TTY detection in Cobra itself; applications often use `isatty` package; `cobra.Command` does not strip ANSI automatically. |
+| 8 | ANSI & Color Code Leakage | ~ | Cobra's help, usage and error templates write no ANSI, and Cobra reads neither `NO_COLOR` nor `FORCE_COLOR` and has no force-color setting of its own, so the matrix's forced-color rule changes nothing here; but there is no built-in TTY detection: applications often use the `isatty` package, and `cobra.Command` does not strip ANSI from application output |
 | 9 | Binary & Encoding Safety | ✓ | Go's `os.Stdout` is a byte stream; UTF-8 by default; no encoding ambiguity; binary-safe if app uses `os.Stdout.Write()` directly. |
 | 10 | Interactivity & TTY Requirements | ~ | No built-in prompting; apps use third-party survey/prompt libraries; no framework-level default-when-non-TTY logic. |
 | 11 | Timeouts & Hanging Processes | ~ | `context.WithTimeout` integrates cleanly with `RunE`'s context parameter (Cobra 1.5+ passes context); but wiring is app responsibility. |

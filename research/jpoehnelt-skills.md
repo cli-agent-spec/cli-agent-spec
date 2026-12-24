@@ -129,7 +129,7 @@ As an evaluation rubric it does not implement anything. For implementation gaps 
 | 5 | Pagination & Large Output | ✓ | Axis 4 level 3 covers NDJSON streaming pagination |
 | 6 | Command Composition & Piping | ~ | Axis 2 (raw payload) partially covers composition |
 | 7 | Output Non-Determinism | ✗ | Not measured |
-| 8 | ANSI & Color Code Leakage | ~ | Implied by Axis 1 level 0 ("color codes" = bad) |
+| 8 | ANSI & Color Code Leakage | ~ | Implied by Axis 1 level 0 ("color codes" = bad) and level 3 (structured output default in non-TTY); the rubric names neither `NO_COLOR` nor `FORCE_COLOR`, so it does not say whether forced color counts against a CLI |
 | 9 | Binary & Encoding Safety | ✗ | Not measured |
 | 10 | Interactivity & TTY Requirements | ✗ | Not a scored axis |
 | 11 | Timeouts & Hanging Processes | ✗ | Not measured |

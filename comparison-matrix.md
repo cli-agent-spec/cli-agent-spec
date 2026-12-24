@@ -66,7 +66,7 @@ Rows are the 76 currently mapped failure modes (severity and frequency for prior
 | 5 | Pagination & Large Output | High | Common | ✗ | ✗ | ✗ | ✗ | ✗ | ~ | ✗ | ✗ | ✗ | ~ | ✗ | ✓ |
 | 6 | Command Composition & Piping | Med | Common | ~ | ~ | ~ | ~ | ✗ | ✗ | ~ | ~ | ~ | ✗ | ✗ | ~ |
 | 7 | Output Non-Determinism | Med | Common | ✗ | ✗ | ✗ | ✗ | ~ | ✗ | ✗ | ✗ | ~ | ✗ | ✗ | ✗ |
-| 8 | ANSI & Color Code Leakage | High | Common | ✓ | ~ | ~ | ✗ | ✗ | ✗ | ~ | ✓ | ✗ | ✓ | ~ | ~ |
+| 8 | ANSI & Color Code Leakage | High | Common | ✓ | ~ | ~ | ✓ | ✗ | ✗ | ~ | ✓ | ✗ | ✓ | ~ | ~ |
 | 9 | Binary & Encoding Safety | High | Sit. | ~ | ~ | ~ | ✗ | ~ | ~ | ✓ | ✓ | ~ | ✓ | ✗ | ✗ |
 | **Part II: Execution & Reliability** |
 | 10 | Interactivity & TTY Requirements | Crit | Common | ✓ | ✗ | ~ | ✗ | ✗ | ✗ | ~ | ~ | ~ | ~ | ✓ | ✗ |
@@ -177,7 +177,7 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 | argparse | 8 | 19 | 49 | **23.0%** |
 | commander-js | 1 | 30 | 45 | **21.1%** |
 | typer | 3 | 23 | 50 | **19.1%** |
-| python-fire | 1 | 9 | 66 | **7.2%** |
+| python-fire | 2 | 9 | 65 | **8.6%** |
 
 **Sorted by Coverage % descending:**
 
@@ -194,9 +194,13 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 | 9 | argparse | 8 | 19 | 49 | **23.0%** |
 | 10 | commander-js | 1 | 30 | 45 | **21.1%** |
 | 11 | typer | 3 | 23 | 50 | **19.1%** |
-| 12 | python-fire | 1 | 9 | 66 | **7.2%** |
+| 12 | python-fire | 2 | 9 | 65 | **8.6%** |
 
-**Key observations (§3 help-stream update, current scores):**
+**Key observations (§8 forced-color update, current scores):**
+- **§8 is rated by one forced-color rule** (stated under §8 in Part 3): color the caller forces on purpose is not leakage while `NO_COLOR` still wins; color in a pipe that nobody asked for is. python-fire rises from ✗ to ✓, since its help and errors color through `termcolor`, which writes ANSI only to a terminal and lets `NO_COLOR` win over `FORCE_COLOR`, as argparse does from Python 3.14; every other §8 mark stands
+- **python-fire rises** (7.2% → 8.6%) and stays #12; no other score or rank moves
+
+**Key observations (§3 help-stream update):**
 - **§3 is rated by the legend as written**: ✓ means no author effort, and §3's score 3 needs `--help` on stderr in a non-TTY (REQ-F-048). argparse, cobra, and clap print an explicit `--help` to stdout with no TTY check, as commander-js does, so all four are now ~ and no solution earns ✓ for §3
 - **argparse falls to #9** (23.7% → 23.0%), one place below click, which it tied at #8; clap (38.8% → 38.2%) and cobra (38.2% → 37.5%) keep #4 and #5
 - No solution exceeds 58% coverage across 76 currently mapped failure modes
@@ -294,10 +298,11 @@ Coverage % = (✓ + 0.5 × ~) / 76 × 100, rounded to one decimal place.
 
 ### §8. ANSI & Color Code Leakage
 
-- **Best covered by:** argparse (✓), clap (✓), mcp (✓)
+- **Rating rule (forced color):** a solution is rated on what it writes into a pipe when nobody asked for color. A force setting the caller or author turns on deliberately (`FORCE_COLOR`, `CLICOLOR_FORCE`, `--color=always`, clap's `ColorChoice::Always`, Click's `color=True`) is not leakage, provided `NO_COLOR` still wins over the generic force variables and removes every sequence. Color that reaches a pipe without such a choice (Typer forcing a terminal under `GITHUB_ACTIONS`) is leakage, and so is a `NO_COLOR` that keeps bold or dim. A tool-specific setting such as `PYTHON_COLORS=1` may override `NO_COLOR`, as no-color.org allows. This reads §8's score 3 ("stripped unconditionally without any flag") as "no flag is needed to strip", not "no way to ask for color"
+- **Best covered by:** argparse (✓), python-fire (✓), clap (✓), mcp (✓)
 - **Partially covered by:** typer, click, cobra, agentyper, jpoehnelt-scale
-- **Gap in all solutions:** Partial. Argparse produces zero color by design. Clap's `ColorChoice::Auto` is the strongest active handling. MCP cannot leak ANSI because responses are typed JSON. Click/Typer strip color when not a TTY but edge cases exist.
-- **Key insight:** Frameworks that produce no color by default (argparse) or that actively detect TTY state (clap) are safer than those that require application code to strip ANSI.
+- **Gap in all solutions:** Partial. Argparse writes no color up to Python 3.13; from 3.14 it colors help and errors on a terminal only, `FORCE_COLOR` forces color into a pipe, and `NO_COLOR` wins over it. Python-fire behaves the same through `termcolor`. Clap's `ColorChoice::Auto` is the strongest active handling: `anstream` strips ANSI off a terminal, `CLICOLOR_FORCE` forces it, and `NO_COLOR` wins. MCP cannot leak ANSI because responses are typed JSON. Click strips color from `click.echo()` when not a TTY but reads no `NO_COLOR`; Typer and agentyper go through Rich, whose `NO_COLOR` keeps bold and dim, and Typer forces a terminal on `GITHUB_ACTIONS`.
+- **Key insight:** Frameworks that check the TTY before coloring (argparse 3.14+, python-fire, clap) are safer than those that require application code to strip ANSI, and an agent should still set `NO_COLOR=1`: every solution that reads `FORCE_COLOR` gives `NO_COLOR` precedence over it (Rich still keeps bold and dim), while `FORCE_COLOR=0` counts as set for CPython, `termcolor` and Rich, and turns color on.
 
 ---
 
@@ -969,6 +974,7 @@ These failure modes have no solution with a ✓ rating.
 | # | Failure mode | Solutions with ✓ | Recommendation |
 |---|-----------|-----------------|----------------|
 | 14 | Argument Validation Before Side Effects | argparse, click, pydantic, cobra, clap, agentyper | Adopt pydantic validation + two-phase enforcement |
+| 8 | ANSI & Color Code Leakage | argparse, python-fire, clap, mcp | Check the TTY before coloring; let `NO_COLOR` win over `FORCE_COLOR` and `CLICOLOR_FORCE` and remove every sequence |
 | 9 | Binary & Encoding Safety | cobra, clap, mcp | Adopt base64 for binary fields; Rust/Go type guarantees; UTF-8 sanitization |
 | 21 | Schema & Help Discoverability | pydantic, openapi, mcp, agentyper, jpoehnelt-scale | Adopt JSON Schema via `model_json_schema()` + `--schema` flag |
 | 27 | Platform & Shell Portability | argparse, cobra, clap, mcp | Python stdlib or static binary distribution; protocol-level portability |
