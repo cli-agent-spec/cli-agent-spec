@@ -43,7 +43,7 @@ fi
 
 MISMATCHES=0
 while IFS= read -r flag; do
-  if ! my-cli --help 2>&1 | grep -qF "$flag"; then
+  if ! my-cli --help 2>&1 | grep -qF -- "$flag"; then
     echo "FAIL: flag '$flag' in AGENTS.md not found in --help"
     MISMATCHES=$((MISMATCHES + 1))
   fi
