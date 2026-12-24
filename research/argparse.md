@@ -108,11 +108,21 @@ class ValidatePositiveInt(argparse.Action):
 
 **Subcommand discoverability**: `parser.parse_args(['--help'])` exits 0 and prints all subcommands to stdout. `parser.parse_args(['subcommand', '--help'])` prints subcommand-specific help. This is reliable and consistent.
 
-**Warning — two bare-invocation anti-patterns**: The default `add_subparsers(required=False)` produces silent exit 0 with no output on bare invocation. Agents expect a command list on stdout; empty output fails discovery silently. Explicit `required=True` is worse: it exits 2 with "the following arguments are required: COMMAND", which agents interpret as the tool being broken. Both anti-patterns share the same fix: `required=False` combined with a default handler that prints help and exits 0:
+**Warning — two bare-invocation anti-patterns**: The default `add_subparsers(required=False)` produces silent exit 0 with no output on bare invocation. Agents expect a command list; empty output fails discovery silently. Explicit `required=True` is worse: it exits 2 with "the following arguments are required: COMMAND", which agents interpret as the tool being broken. Both anti-patterns share the same fix: `required=False` combined with a default handler that prints help and exits 0. The handler routes the help by TTY, because REQ-F-068 applies REQ-F-048's stream routing to the bare call and a plain `print_help()` writes to stdout in a pipe too:
 
 ```python
 subparsers = parser.add_subparsers(dest="command", required=False)
-parser.set_defaults(func=lambda args: (parser.print_help(), sys.exit(0)))
+
+def print_root_help(args):
+    if sys.stdout.isatty():
+        parser.print_help()
+    else:
+        parser.print_help(sys.stderr)
+        meta = {"help": True, "schema_ref": f"{parser.prog} --schema"}
+        print(json.dumps({"ok": True, "data": None, "meta": meta}))
+    sys.exit(0)
+
+parser.set_defaults(func=print_root_help)
 ```
 
 Without `set_defaults`, argparse silently does nothing on bare invocation, which also fails agents (exit 0 but no output). Both the error-exit form and the silent-success form violate REQ-F-068.
