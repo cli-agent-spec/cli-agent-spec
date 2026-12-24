@@ -99,7 +99,7 @@ The bash generator is specifically relevant: it reads the spec and emits a shell
 | 5 | Pagination & Large Output | ~ | Parameters for pagination (page, cursor, limit) can be described but there is no standard pagination schema construct |
 | 6 | Command Composition & Piping | ✗ | HTTP operations are not composable at the protocol level; piping requires external shell glue |
 | 7 | Output Non-Determinism | ✗ | No field to declare whether an operation is deterministic or cache-safe beyond HTTP caching headers |
-| 8 | ANSI & Color Code Leakage | ✗ | Not applicable at the HTTP level; generated CLI wrappers may add color without spec guidance |
+| 8 | ANSI & Color Code Leakage | ✗ | Not applicable at the HTTP level; generated CLI wrappers may add color without spec guidance; the spec has no force-color setting, so the matrix's forced-color rule does not apply |
 | 9 | Binary & Encoding Safety | ~ | Content-type declarations handle encoding for HTTP; generated CLIs may not handle binary stdout correctly |
 | 10 | Interactivity & TTY Requirements | ✗ | No mechanism to declare or prevent interactive prompts in generated clients |
 | 11 | Timeouts & Hanging Processes | ✗ | No per-operation timeout declared in the spec; clients must configure independently |

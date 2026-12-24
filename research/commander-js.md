@@ -172,7 +172,7 @@ Many real-world Commander tools use `parse()` with async handlers, creating sile
 | 5 | Pagination & Large Output | ✗ | No pagination API or large-output handling |
 | 6 | Command Composition & Piping | ~ | Command tree composes well within one process; external subcommands enable pipe chains; no structured pipeline DSL |
 | 7 | Output Non-Determinism | ~ | `sortSubcommands: true` and `sortOptions: true` in `configureHelp()` give deterministic help; application output ordering is entirely app responsibility |
-| 8 | ANSI & Color Code Leakage | ✗ | No built-in TTY detection or `NO_COLOR` awareness; `chalk` used by most tools auto-detects TTY but is not Commander-native |
+| 8 | ANSI & Color Code Leakage | ✗ | v12.x has no built-in TTY detection and reads neither `NO_COLOR` nor `FORCE_COLOR`, so the matrix's forced-color rule changes nothing here; `chalk` used by most tools auto-detects TTY but is not Commander-native; Commander's default branch adds a `useColor()` check for styled help (`NO_COLOR` off, `FORCE_COLOR`/`CLICOLOR_FORCE` on, `NO_COLOR` winning over `CLICOLOR_FORCE`), not rated here |
 | 9 | Binary & Encoding Safety | ~ | Node.js stdout defaults to UTF-8; `process.stdout.write(Buffer)` handles binary; but `console.log()` stringifies everything — discipline is app responsibility |
 | 10 | Interactivity & TTY Requirements | ~ | Commander itself never prompts; but apps frequently add `inquirer`/`prompts` interactive elements that block agents; no TTY-fallback convention enforced |
 | 11 | Timeouts & Hanging Processes | ~ | `parseAsync()` returns a Promise enabling `Promise.race()` timeout wrappers; no built-in timeout; async actions in `parse()` context are impossible to time out cleanly |

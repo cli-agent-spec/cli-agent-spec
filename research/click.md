@@ -23,7 +23,7 @@ Click is a decorator-based CLI framework. Commands are ordinary Python functions
 - **Type system**: Built-in types include `INT`, `FLOAT`, `BOOL`, `UUID`, `Path`, `File`, `Choice`, `DateTime`, and `Tuple`. Custom types extend `click.ParamType`.
 - **Lazy evaluation**: `LazyFile` defers file opening until first use, enabling clean error handling and piping.
 - **Testing**: `CliRunner` provides a hermetic in-process test harness that captures stdout/stderr and exit codes without spawning subprocesses.
-- **Output abstraction**: `click.echo()` wraps `sys.stdout.write` with color stripping and encoding normalization. `click.secho()` adds style. Both respect `NO_COLOR` and `--no-color` patterns when the application wires them.
+- **Output abstraction**: `click.echo()` wraps `sys.stdout.write` with color stripping and encoding normalization. `click.secho()` adds style. Neither reads `NO_COLOR`; an application that wants it, or a `--no-color` flag, passes `color=False` itself.
 - **Prompting and confirmation**: Built-in `click.prompt()` and `click.confirm()` with `default` values and `hide_input` for secrets.
 - **Plugin system**: `click.Group` subclasses can implement lazy loading. `click-plugins` and similar packages extend this further.
 
@@ -38,7 +38,7 @@ Click intentionally does **not** provide: structured JSON output, timeout enforc
 - **Help text generation**: `--help` on every command and group; machine-readable structure accessible via `Context.info_name`, `Command.params`, etc.
 - **Exit codes**: `sys.exit(code)` works normally; `click.exceptions.Exit(code)` and `UsageError` (exit 2) integrate cleanly. `standalone_mode=False` lets callers catch exceptions and decide codes.
 - **Stderr vs stdout**: `click.echo(err=True)` writes to stderr. Usage errors go to stderr by default.
-- **ANSI stripping**: `click.strip_ansi()` exists; `auto_colors` logic strips color when stdout is not a TTY. `NO_COLOR` env var honored if applications call `should_strip_ansi()`.
+- **ANSI stripping**: `click.strip_ansi()` exists; `should_strip_ansi()` strips color from `click.echo()` output when the stream is not a TTY, unless the application passes `color=True` (on `echo` or the context). Click reads neither `NO_COLOR` nor `FORCE_COLOR` (checked on Click 8.5.1).
 - **Argument validation**: Types are validated before the command function body executes; bad inputs raise `UsageError` before any side effects.
 - **Non-interactive mode**: `standalone_mode=True` (default) handles SystemExit cleanly. Options can have defaults that bypass prompts.
 - **Testing harness**: `CliRunner(mix_stderr=False)` separates streams, making automated testing clean.
@@ -76,7 +76,7 @@ Click intentionally does **not** provide: structured JSON output, timeout enforc
 | 5 | Pagination & Large Output | ✗ | `echo_via_pager()` opens a human pager (bad for agents); no chunked/streaming output API. |
 | 6 | Command Composition & Piping | ~ | Groups and chaining work well for humans; no stdin→stdout streaming pipeline primitives beyond Python file objects. |
 | 7 | Output Non-Determinism | ✗ | No framework controls for deterministic output ordering, timestamps, or random seeds. |
-| 8 | ANSI & Color Code Leakage | ~ | `should_strip_ansi()` + `auto_colors` strips color on non-TTY; but only if app uses `click.style()`/`click.echo()` — raw `print()` bypasses this. |
+| 8 | ANSI & Color Code Leakage | ~ | `should_strip_ansi()` strips color on non-TTY, but only if the app writes through `click.echo()`/`secho()`, and raw `print()` bypasses it; Click's own help and errors carry no ANSI; color reaches a pipe only through the app's `color=True`, a deliberate force under the matrix's forced-color rule; Click reads neither `FORCE_COLOR` nor `NO_COLOR`, so `NO_COLOR` is the app's to wire |
 | 9 | Binary & Encoding Safety | ~ | `click.open_file()` supports binary mode; encoding param on `File` type; but stdout encoding issues on Windows still occur. |
 | 10 | Interactivity & TTY Requirements | ~ | `click.prompt()` and `confirm()` have `default` params; `CliRunner` sets non-TTY; but apps can call prompts without defaults, blocking agents. |
 | 11 | Timeouts & Hanging Processes | ✗ | No built-in timeout; application must use `signal.alarm`, `threading`, or `asyncio` manually. |

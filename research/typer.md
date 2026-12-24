@@ -79,7 +79,7 @@ Typer wraps Click entirely. Every Typer `app` is a Click `Group` or `Command` un
 
 **Enum-based choices**: Python `Enum` values become constrained CLI choices automatically.
 
-**`--no-color` / `TERM=dumb`**: Inherited from Click: when stdout is not a TTY or `NO_COLOR` is set, `typer.echo` strips ANSI codes. `typer.style()` respects `force_ansi` and `no_ansi` flags.
+**Color**: `typer.echo` and `typer.secho` inherit Click's check: they strip ANSI codes when the stream is not a TTY, and they read neither `NO_COLOR` nor `FORCE_COLOR`. Typer's Rich help and error panels follow Rich instead: plain in a pipe, but Typer forces a terminal when `FORCE_COLOR`, `PY_COLORS` or `GITHUB_ACTIONS` is set, so on GitHub Actions the panels carry ANSI into a pipe that nobody asked to color; `NO_COLOR` then removes the colors but keeps bold and dim sequences (checked on Typer 0.29.5 with Rich 15.0.0).
 
 ### What it handles partially
 
@@ -142,7 +142,7 @@ Typer wraps Click entirely. Every Typer `app` is a Click `Group` or `Command` un
 | 5 | Pagination & Large Output | ✗ | No built-in pagination; `click.echo_via_pager()` is available but not wired in; no `--page-size` |
 | 6 | Command Composition & Piping | ~ | Commands can read stdin via `typer.Option` with `'-'` stdin convention, but no native pipe-friendliness guarantees |
 | 7 | Output Non-Determinism | ✗ | No mechanism to suppress timestamps, random IDs, or volatile output; developer responsibility |
-| 8 | ANSI & Color Code Leakage | ~ | Click/Typer strips ANSI when not a TTY or when `NO_COLOR` is set; but Rich output may still leak formatting codes in some edge cases |
+| 8 | ANSI & Color Code Leakage | ~ | `typer.echo` strips ANSI when not a TTY, and Rich help and errors are plain in a pipe by default; but Typer forces a Rich terminal on `GITHUB_ACTIONS` as well as `FORCE_COLOR`/`PY_COLORS`, so ANSI reaches a pipe in CI without the caller asking, and `NO_COLOR` keeps Rich's bold and dim sequences; under the matrix's forced-color rule both count as leakage |
 | 9 | Binary & Encoding Safety | ~ | Inherits Python's and Click's UTF-8 defaults; `typer.echo()` handles bytes; but no explicit binary-safe mode |
 | 10 | Interactivity & TTY Requirements | ✗ | `typer.prompt()` and `typer.confirm()` hang on non-TTY stdin by default; no `--non-interactive` flag; no automatic detection to skip prompts |
 | 11 | Timeouts & Hanging Processes | ✗ | No timeout primitive at any level; commands can hang indefinitely |

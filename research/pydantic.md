@@ -102,7 +102,7 @@ This structured error format is excellent for agents: the error is machine-parse
 | 5 | Pagination & Large Output | ✗ | No standard paginated response model; developers must implement pagination logic and models themselves |
 | 6 | Command Composition & Piping | ✗ | No pipe-awareness; generated CLIs do not define output contracts for downstream consumers |
 | 7 | Output Non-Determinism | ~ | `model_dump_json()` is deterministic (field order = class definition order); but application-level non-determinism (e.g., random sampling) is not addressed |
-| 8 | ANSI & Color Code Leakage | ✗ | No validator or serializer strips ANSI codes; `str` fields accept any string content |
+| 8 | ANSI & Color Code Leakage | ✗ | No validator or serializer strips ANSI codes; `str` fields accept any string content; pydantic writes no terminal output and has no force-color setting, so the matrix's forced-color rule does not apply |
 | 9 | Binary & Encoding Safety | ~ | `bytes` fields are handled (base64-encoded in JSON Schema); stdout encoding for binary output is application-controlled |
 | 10 | Interactivity & TTY Requirements | ✗ | `CliSettingsSource` uses argparse and does not prompt interactively; but no formal TTY-detection or non-interactive mode guarantee |
 | 11 | Timeouts & Hanging Processes | ✗ | No timeout concept; async validators have no timeout; application must implement timeouts independently |

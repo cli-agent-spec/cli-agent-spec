@@ -110,7 +110,7 @@ import agentyper as typer  # everything else stays identical
 | 5 | Pagination & Large Output | ✗ | No `--limit`, `--cursor`, or pagination metadata |
 | 6 | Command Composition & Piping | ✗ | No `--format id` mode, no stdin pipe support |
 | 7 | Output Non-Determinism | ✗ | No stable sorting guarantee, no `data`/`meta` separation |
-| 8 | ANSI & Color Code Leakage | ~ | `rich` respects `NO_COLOR`; isatty() detection; not exhaustively tested |
+| 8 | ANSI & Color Code Leakage | ~ | In a pipe the default format is JSON and errors are JSON when stderr is not a TTY, so no ANSI by default; `rich` forces a terminal on `FORCE_COLOR` (for an explicit `--format table`), and `NO_COLOR` removes Rich's colors but keeps bold and dim sequences, which the matrix's forced-color rule counts as leakage; not exhaustively tested |
 | 9 | Binary & Encoding Safety | ✗ | No explicit binary/encoding handling |
 | 10 | Interactivity & TTY Requirements | ✓ | `--yes`, `--answers`, isatty() auto-detection — core feature |
 | 11 | Timeouts & Hanging Processes | ✗ | No built-in timeout mechanism |

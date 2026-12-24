@@ -38,13 +38,13 @@ Fire intentionally prioritizes **developer convenience** (zero boilerplate) over
 - **Type coercion from annotations**: If type hints are present, Fire coerces strings to `int`, `float`, `bool`, `list`, `dict` (via `ast.literal_eval`) automatically.
 - **Method chaining as composition**: Fire's chaining model can express multi-step pipelines in a single invocation, which maps reasonably to agent task decomposition.
 - **Dict/list arguments**: `--myarg='{"key": "val"}'` is parsed as a Python literal, enabling structured input without a custom type system.
+- **No ANSI in a pipe**: Fire styles its own help and error text through `termcolor` (bold, underline, red), and `termcolor` writes the codes only to a terminal. In a pipe the text is plain; `FORCE_COLOR` forces color, `NO_COLOR` (or `ANSI_COLORS_DISABLED`) wins over it, and `TERM=dumb` turns it off. Checked on Fire 0.7.1 with `termcolor` 3.4.0; Fire does not pin `termcolor`, so an old `termcolor` without the terminal check would behave differently.
 
 ### What it handles partially
 
 - **Exit codes**: Fire does not manage exit codes. An unhandled exception causes a non-zero exit, but there is no `UsageError`→exit-2 convention. Agents cannot reliably distinguish user error from system error from success.
 - **Help text**: `--help` works but output is auto-generated prose with Python docstring formatting; not machine-parseable and quality depends entirely on docstring discipline.
 - **Stderr vs stdout**: Fire writes its own help/trace/error output to stdout by default (not stderr), creating stream pollution.
-- **ANSI stripping**: No TTY detection; Fire's own trace output may contain formatting characters in some terminal environments.
 
 ### What it does not handle
 
@@ -74,7 +74,7 @@ Fire intentionally prioritizes **developer convenience** (zero boilerplate) over
 | 5 | Pagination & Large Output | ✗ | No pagination API; large return values dumped wholesale to stdout. |
 | 6 | Command Composition & Piping | ~ | Method chaining (`obj method1 method2`) is Fire's signature feature and maps to composition, but pipe-based stdin→stdout streaming is not a first-class concept. |
 | 7 | Output Non-Determinism | ✗ | `pprint` ordering and `__repr__` output are environment-dependent; no determinism controls. |
-| 8 | ANSI & Color Code Leakage | ✗ | No TTY detection or ANSI stripping; Fire's own output may include formatting in some environments. |
+| 8 | ANSI & Color Code Leakage | ✓ | Fire's help and error styling goes through `termcolor`, which writes ANSI only to a terminal: plain in a pipe; `FORCE_COLOR` forces color and `NO_COLOR` wins over it; under the matrix's forced-color rule a force the caller sets is not leakage, so nothing leaks into a pipe by default (checked on 0.7.1 with `termcolor` 3.4.0) |
 | 9 | Binary & Encoding Safety | ✗ | No encoding normalization; stdout encoding depends on Python's default locale detection. |
 | 10 | Interactivity & TTY Requirements | ✗ | `--interactive` drops into IPython REPL, which is entirely incompatible with agent invocation; no prompts-with-defaults API. |
 | 11 | Timeouts & Hanging Processes | ✗ | No timeout mechanism whatsoever. |
@@ -101,7 +101,7 @@ Fire intentionally prioritizes **developer convenience** (zero boilerplate) over
 | 32 | Self-Update & Auto-Upgrade Behavior | ✗ | No self-update mechanism. |
 | 33 | Observability & Audit Trail | ✗ | `--trace` is human-readable call trace, not structured audit log; no hook for machine consumption. |
 
-**Summary**: Native ✓: 0 | Partial ~: 4 | Missing ✗: 29
+**Summary**: Native ✓: 1 | Partial ~: 4 | Missing ✗: 28
 
 ---
 
