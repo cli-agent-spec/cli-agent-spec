@@ -11,6 +11,16 @@
 
 ## Unreleased
 
+## 1.23.0 — 2026-12-25
+
+### Changed
+
+- REQ-F-049 no longer rejects synchronous command handlers: refusing them did not prevent §40, since a sync handler that calls an async function without `await` returns `ok: true` with nothing done, as an async handler run through a synchronous entry point does. Sync and async handlers both register without a warning; the framework awaits an async handler whatever entry point runs it; a handler that returns an awaitable the framework won't await is an error (`ok: false`, a non-zero exit, a structured `error.code`); and async work a handler started and didn't await is detected, as far as the language's runtime exposes it, for both kinds of handler and reported as an error. The Example drops the rejected sync handler and shows a sync handler that runs as it is and one that forgets an `await` and gets a `PARTIAL_FAILURE` response (#166)
+
+### Fixed
+
+- ManifestResponse `framework_version` is the tool binary's version, not the CLI framework's: `manifest-response.json` no longer describes it as "the CLI framework or tool binary", and both files now say that a `CommandEntry`'s `introduced_in`, `deprecated_in`, and `removed_in` compare against it, so a CLI no longer fills it with its framework's version and breaks that comparison. Description only; the field's name, type, and `required` are unchanged, and `schema_version` stays 3.22 (#168)
+
 ## 1.22.0 — 2026-12-25
 
 ### Changed
