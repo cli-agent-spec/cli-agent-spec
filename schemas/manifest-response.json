@@ -14,7 +14,7 @@
     },
     "framework_version": {
       "type": "string",
-      "description": "Version of the CLI framework or tool binary."
+      "description": "Version of the tool binary, not of the CLI framework it is built with. An agent compares a CommandEntry's introduced_in, deprecated_in, and removed_in with it."
     },
     "etag": {
       "type": "string",
