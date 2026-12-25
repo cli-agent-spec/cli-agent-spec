@@ -23,7 +23,7 @@ Two decisions shape the type:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `schema_version` | string `3.MINOR` | yes | Contract version; `3.x` for this schema. From `3.0`, global options live in the root `flags` |
-| `framework_version` | string | yes | Version of the tool binary |
+| `framework_version` | string | yes | Version of the tool binary, not of the CLI framework it is built with; a `CommandEntry`'s `introduced_in`, `deprecated_in`, and `removed_in` compare against it |
 | `etag` | string | yes | Deterministic content hash. Changes only when registrations change |
 | `commands` | `Record<string, CommandEntry>` | yes | Flat map keyed by dot-separated path such as `"deploy.rollback"` |
 | `flags` | `Record<string, FlagEntry>` | no | Global options every command accepts in any position, keyed by name without `--`; only `format` may carry `media_types` (REQ-F-079) |
@@ -1011,6 +1011,7 @@ Violation: a root `env_vars` entry requires `description`; no flag's `descriptio
 - **Declaring `idempotent: true` on a command that only deduplicates.** A command that skips a repeat by its `--idempotency-key` (REQ-C-007) but appends, increments, or sends on every new key does not converge; `idempotent` means the same arguments reach the same state with or without a key
 - **Repeating global options in every `CommandEntry.flags`.** A global option appears once, in the root `flags`; a copy inside a command reads as a local flag that happens to share the name, and hides whether it is accepted before the command path
 - **Reusing a global short alias for a local flag.** `-f` meaning `--format` at the root and `--force` on one command changes meaning with position; the framework rejects it at registration
+- **Filling `framework_version` with the CLI framework's own version.** Click's or Cobra's version says nothing about which commands this tool ships; emit the tool's version, which `introduced_in`, `deprecated_in`, and `removed_in` compare against
 - **Generating the manifest from a static file.** It must be computed from live registrations or the `etag` lies
 - **Separating built-ins by a hard-coded name list.** Frameworks differ in which built-ins they register (`doctor`, `manifest`, `audit-log`, ...), and an application may replace one with its own command; read `builtin` instead
 - **Marking an application command that replaces a built-in's name as `builtin: true`.** The flag follows who registered the command, not its name; the replacement is `false`
