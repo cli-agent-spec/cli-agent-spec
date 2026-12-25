@@ -37,15 +37,34 @@ Deprecation warning on stderr (structured):
 {"level": "warn", "code": "DEPRECATED", "message": "tool old-sub is deprecated since 2.0.0; use tool new-sub instead", "replacement": "tool new-sub", "removed_in": "3.0.0"}
 ```
 
-Manifest entry:
+Manifest entry (`tool manifest`, `data` field):
 
 ```json
 {
-  "name": "old-sub",
-  "introduced_in": "1.0.0",
-  "deprecated_in": "2.0.0",
-  "replacement": "new-sub",
-  "removed_in": "3.0.0"
+  "schema_version": "3.22",
+  "framework_version": "2.1.0",
+  "etag": "sha256:7c2e94",
+  "commands": {
+    "old-sub": {
+      "description": "Run the old workflow; deprecated in favour of new-sub",
+      "danger_level": "safe",
+      "required_scopes": [],
+      "introduced_in": "1.0.0",
+      "deprecated_in": "2.0.0",
+      "replacement": "new-sub",
+      "removed_in": "3.0.0",
+      "flags": {},
+      "exit_codes": {}
+    },
+    "new-sub": {
+      "description": "Run the workflow",
+      "danger_level": "safe",
+      "required_scopes": [],
+      "introduced_in": "2.0.0",
+      "flags": {},
+      "exit_codes": {}
+    }
+  }
 }
 ```
 
