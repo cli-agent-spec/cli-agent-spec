@@ -2,7 +2,7 @@
 
 **File:** [`manifest-response.json`](manifest-response.json)
 
-> **Used by:** [REQ-O-041](../requirements/o-041-tool-manifest-built-in-command.md) · [REQ-O-030](../requirements/o-030-opt-in-audit-log.md) · [REQ-O-013](../requirements/o-013-schema-output-schema-flag.md) · [REQ-C-001](../requirements/c-001-command-declares-exit-codes.md) · [REQ-C-002](../requirements/c-002-command-declares-danger-level.md) · [REQ-C-005](../requirements/c-005-interactive-commands-must-support-yes-non-interact.md) · [REQ-C-008](../requirements/c-008-multi-step-commands-emit-step-manifest.md) · [REQ-C-010](../requirements/c-010-background-process-commands-declare-metadata.md) · [REQ-C-011](../requirements/c-011-commands-declare-filesystem-side-effects.md) · [REQ-C-012](../requirements/c-012-commands-with-network-i-o-support-timeout.md) · [REQ-C-015](../requirements/c-015-commands-declare-input-and-output-schema.md) · [REQ-C-016](../requirements/c-016-secrets-accepted-only-via-env-var-or-file.md) · [REQ-C-018](../requirements/c-018-commands-declare-platform-requirements.md) · [REQ-C-019](../requirements/c-019-subprocess-invoking-commands-declare-argument-sche.md) · [REQ-C-020](../requirements/c-020-resource-id-fields-declare-validation-pattern.md) · [REQ-C-021](../requirements/c-021-auth-commands-declare-headless-mode-support.md) · [REQ-C-022](../requirements/c-022-async-commands-declare-job-descriptor-schema.md) · [REQ-C-023](../requirements/c-023-editor-requiring-commands-declare-non-interactive-.md) · [REQ-C-024](../requirements/c-024-gui-launching-commands-declare-headless-behavior.md) · [REQ-C-025](../requirements/c-025-config-writing-commands-declare-write-scope.md) · [REQ-C-026](../requirements/c-026-commands-declare-conditional-argument-dependencies.md) · [REQ-C-027](../requirements/c-027-commands-declare-option-placement.md) · [REQ-C-029](../requirements/c-029-command-declares-required-scopes.md) · [REQ-F-051](../requirements/f-051-debug-and-trace-mode-secret-redaction.md) · [REQ-F-073](../requirements/f-073-env-var-namespace-prefix.md) · [REQ-F-079](../requirements/f-079-global-option-scope.md) · [REQ-O-004](../requirements/o-004-output-jsonl-stream-flag.md) · [REQ-O-031](../requirements/o-031-dependency-version-matrix-declaration.md) · [REQ-O-042](../requirements/o-042-output-format-env-var-default.md) · [REQ-O-048](../requirements/o-048-destructive-commands-default-dry-run.md) · [REQ-O-049](../requirements/o-049-llm-token-budget-flags.md) · [REQ-F-054](../requirements/f-054-stdin-payload-size-cap-with-input-file-fallback.md) · [REQ-C-031](../requirements/c-031-passthrough-commands-delegate-to-another-parser.md) · [REQ-C-032](../requirements/c-032-protocol-server-commands-declare-stdout-protocol.md) · [REQ-F-038](../requirements/f-038-verbosity-auto-quiet-in-non-tty-context.md) · [REQ-O-001](../requirements/o-001-output-format-flag.md) · [REQ-C-033](../requirements/c-033-commands-declare-interruption.md) · [REQ-F-081](../requirements/f-081-detached-job-runtime.md) · [REQ-C-036](../requirements/c-036-person-only-commands-declare-requires-person.md) · [REQ-C-037](../requirements/c-037-item-wise-commands-accept-every-item-in-one-call.md)
+> **Used by:** [REQ-O-041](../requirements/o-041-tool-manifest-built-in-command.md) · [REQ-O-030](../requirements/o-030-opt-in-audit-log.md) · [REQ-O-013](../requirements/o-013-schema-output-schema-flag.md) · [REQ-C-001](../requirements/c-001-command-declares-exit-codes.md) · [REQ-C-002](../requirements/c-002-command-declares-danger-level.md) · [REQ-C-005](../requirements/c-005-interactive-commands-must-support-yes-non-interact.md) · [REQ-C-008](../requirements/c-008-multi-step-commands-emit-step-manifest.md) · [REQ-C-010](../requirements/c-010-background-process-commands-declare-metadata.md) · [REQ-C-011](../requirements/c-011-commands-declare-filesystem-side-effects.md) · [REQ-C-012](../requirements/c-012-commands-with-network-i-o-support-timeout.md) · [REQ-C-015](../requirements/c-015-commands-declare-input-and-output-schema.md) · [REQ-C-016](../requirements/c-016-secrets-accepted-only-via-env-var-or-file.md) · [REQ-C-018](../requirements/c-018-commands-declare-platform-requirements.md) · [REQ-C-019](../requirements/c-019-subprocess-invoking-commands-declare-argument-sche.md) · [REQ-C-020](../requirements/c-020-resource-id-fields-declare-validation-pattern.md) · [REQ-C-021](../requirements/c-021-auth-commands-declare-headless-mode-support.md) · [REQ-C-022](../requirements/c-022-async-commands-declare-job-descriptor-schema.md) · [REQ-C-023](../requirements/c-023-editor-requiring-commands-declare-non-interactive-.md) · [REQ-C-024](../requirements/c-024-gui-launching-commands-declare-headless-behavior.md) · [REQ-C-025](../requirements/c-025-config-writing-commands-declare-write-scope.md) · [REQ-C-026](../requirements/c-026-commands-declare-conditional-argument-dependencies.md) · [REQ-C-027](../requirements/c-027-commands-declare-option-placement.md) · [REQ-C-029](../requirements/c-029-command-declares-required-scopes.md) · [REQ-F-051](../requirements/f-051-debug-and-trace-mode-secret-redaction.md) · [REQ-F-073](../requirements/f-073-env-var-namespace-prefix.md) · [REQ-F-079](../requirements/f-079-global-option-scope.md) · [REQ-O-004](../requirements/o-004-output-jsonl-stream-flag.md) · [REQ-O-031](../requirements/o-031-dependency-version-matrix-declaration.md) · [REQ-O-042](../requirements/o-042-output-format-env-var-default.md) · [REQ-O-048](../requirements/o-048-destructive-commands-default-dry-run.md) · [REQ-O-049](../requirements/o-049-llm-token-budget-flags.md) · [REQ-F-054](../requirements/f-054-stdin-payload-size-cap-with-input-file-fallback.md) · [REQ-C-031](../requirements/c-031-passthrough-commands-delegate-to-another-parser.md) · [REQ-C-032](../requirements/c-032-protocol-server-commands-declare-stdout-protocol.md) · [REQ-F-038](../requirements/f-038-verbosity-auto-quiet-in-non-tty-context.md) · [REQ-O-001](../requirements/o-001-output-format-flag.md) · [REQ-C-033](../requirements/c-033-commands-declare-interruption.md) · [REQ-F-081](../requirements/f-081-detached-job-runtime.md) · [REQ-C-036](../requirements/c-036-person-only-commands-declare-requires-person.md) · [REQ-C-037](../requirements/c-037-item-wise-commands-accept-every-item-in-one-call.md) · [REQ-F-075](../requirements/f-075-subcommand-additive-stability.md)
 > Returned as the `data` field of a [`ResponseEnvelope`](response-envelope.md).
 
 ---
@@ -49,6 +49,10 @@ Two decisions shape the type:
 | `examples` | `Example[]` | no | Verbatim invocations |
 | `subcommands` | string[] | no | Dot-separated paths of direct children |
 | `builtin` | boolean | no | `true` when the framework registers the command, not the application; also `true` on a built-in's subcommands, `false` on an application command that replaces a built-in's name. Absent means `false` (REQ-O-041) |
+| `introduced_in` | string | no | Tool version that first ships the command, such as `1.0.0`; compare it with `framework_version` before relying on the command (REQ-F-075) |
+| `deprecated_in` | string | no | Tool version from which the command is deprecated; it still runs and emits a `DEPRECATED` warning on stderr. Absent means not deprecated (REQ-F-075) |
+| `replacement` | string | no | Command path or invocation to use instead of the deprecated command, such as `new-sub`; accompanies `deprecated_in` (REQ-F-075) |
+| `removed_in` | string | no | Tool version planned to remove the deprecated command, at least one minor version after `deprecated_in`; accompanies `deprecated_in` (REQ-F-075) |
 
 ### CommandEntry — declared contracts
 
@@ -834,6 +838,20 @@ Before the first call, an agent reads that `--yes` does not confirm `decisions.a
 ```
 Violation: `requires_person: true` requires `mcp: false`. An MCP call has no terminal and no person behind it, so a server that offered the command could only ever fail it.
 
+**Valid — a deprecated command and its replacement**
+```json
+{
+  "schema_version": "3.22",
+  "framework_version": "2.1.0",
+  "etag": "sha256:7c2e94",
+  "commands": {
+    "old-sub": { "description": "Run the old workflow", "danger_level": "safe", "required_scopes": [], "introduced_in": "1.0.0", "deprecated_in": "2.0.0", "replacement": "new-sub", "removed_in": "3.0.0", "flags": {}, "exit_codes": {} },
+    "new-sub": { "description": "Run the workflow", "danger_level": "safe", "required_scopes": [], "introduced_in": "2.0.0", "flags": {}, "exit_codes": {} }
+  }
+}
+```
+Before the first call, an agent reads that `old-sub` still runs on `2.1.0` but goes away in `3.0.0`, and builds its invocation on `new-sub` instead (REQ-F-075).
+
 **Valid — integer flag with a fixed set of values**
 ```json
 {
@@ -1146,6 +1164,11 @@ Rules for agents consuming `ManifestResponse` to plan and execute command calls.
 - Exit `4` with `error.code: "ATTESTATION_MISMATCH"`: the person typed the wrong confirmation and nothing ran; leave the retry to them
 - An absent `requires_person` means an agent may confirm the command, including on a pre-3.21 manifest, which cannot mark a person-only command; read its `description`, and treat `mcp: false` with `interactive: true` as a hint that a person may be needed
 
+**Command lifecycle (`introduced_in`, `deprecated_in`, `replacement`, `removed_in`)**
+- `deprecated_in` present: the command still runs, but build new invocations on `replacement`; a cached invocation of it breaks once `framework_version` reaches `removed_in`
+- `introduced_in` later than the `framework_version` you target: the command is absent there; do not call it against that version
+- All four absent, including on a pre-3.22 manifest: the manifest states no lifecycle; a `DEPRECATED` warning on stderr is then the only signal (REQ-F-075)
+
 **Commands kept off the MCP server (`mcp: false`)**
 - `mcp: false`: the tool's own MCP server never offers the command as a tool. Run it through the CLI, or hand it to a person when it needs one (an approval, a project-creating `init`); never expect to find it among the server's tools
 - When building an MCP tool list from the manifest, leave out every entry with `mcp: false`
@@ -1239,6 +1262,7 @@ Rules for agents consuming `ManifestResponse` to plan and execute command calls.
 | [REQ-C-031](../requirements/c-031-passthrough-commands-delegate-to-another-parser.md) | Sources: `arguments` and `help_argv` per command |
 | [REQ-C-032](../requirements/c-032-protocol-server-commands-declare-stdout-protocol.md) | Sources: `stdout`, `protocol`, and `mcp` per command |
 | [REQ-C-036](../requirements/c-036-person-only-commands-declare-requires-person.md) | Sources: `requires_person` per command |
+| [REQ-F-075](../requirements/f-075-subcommand-additive-stability.md) | Sources: `introduced_in`, `deprecated_in`, `replacement`, and `removed_in` per command |
 | [REQ-F-038](../requirements/f-038-verbosity-auto-quiet-in-non-tty-context.md) | Sources: `stderr` per command, the child log that auto-quiet leaves alone |
 | [REQ-O-048](../requirements/o-048-destructive-commands-default-dry-run.md) | Sources: `safe_default` and `confirm_flag` per command |
 | [REQ-O-031](../requirements/o-031-dependency-version-matrix-declaration.md) | Sources: top-level `dependencies` |
