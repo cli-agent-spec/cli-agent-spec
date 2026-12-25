@@ -10,13 +10,13 @@
 
 ## Description
 
-The framework MUST enforce that subcommands, flags, and their documented exit codes are additive across patch and minor versions — they can be added but never removed or renamed without a deprecation period. A deprecated subcommand or flag MUST remain functional and emit a structured deprecation warning on stderr for at least one minor version before removal. The deprecation warning MUST include the replacement command or flag.
+Subcommands, flags, and their documented exit codes MUST be additive across patch and minor versions: they can be added but never removed or renamed without a deprecation period. The framework enforces this before release, not when a user starts the tool: it provides a command that compares the app with the manifest of its last release (the baseline) and, in its CI mode, fails the build when a subcommand or flag is gone without a deprecation release, a redirect, or a new major version. A deprecated subcommand or flag MUST remain functional and emit a structured deprecation warning on stderr for at least one minor version before removal. The deprecation warning MUST include the replacement command or flag.
 
 The framework MUST register the tool version at which each subcommand was introduced, and optionally the version at which it was deprecated, in the manifest response. This allows agents to perform compatibility checks before constructing invocations.
 
 ## Acceptance Criteria
 
-- Removing a subcommand without a prior deprecation release causes a framework registration error at startup
+- The framework provides a pre-release check that compares the app with the last release's manifest; in its CI mode it exits non-zero when a subcommand or flag is gone without a prior deprecation release, a redirect (alias), or a new major version
 - A deprecated subcommand executes normally and emits `{"level":"warn","code":"DEPRECATED","message":"use X instead","replacement":"tool new-sub"}` to stderr
 - `tool manifest` lists `introduced_in` and `deprecated_in` (if applicable) for each subcommand
 - Upgrading from version N to N+1 never causes a previously working agent invocation to produce "unknown command" without prior warning
@@ -25,7 +25,7 @@ The framework MUST register the tool version at which each subcommand was introd
 
 ## Schema
 
-`manifest-response` — subcommand entries include `introduced_in` and optionally `deprecated_in` and `replacement`
+[`manifest-response.json`](../schemas/manifest-response.json): `CommandEntry` carries `introduced_in`, `deprecated_in`, `replacement`, and `removed_in`, all four optional
 
 ---
 

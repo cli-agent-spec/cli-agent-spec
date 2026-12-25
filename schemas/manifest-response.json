@@ -139,6 +139,22 @@
           "default": false,
           "description": "True when the framework registers the command itself rather than the application, such as manifest or doctor. A built-in's subcommands are also true; an application command that replaces a built-in's name is false. Sourced from REQ-O-041."
         },
+        "introduced_in": {
+          "type": "string",
+          "description": "Tool version that first ships the command, such as 1.0.0. An agent compares it with framework_version before relying on the command. Sourced from REQ-F-075."
+        },
+        "deprecated_in": {
+          "type": "string",
+          "description": "Tool version from which the command is deprecated: it still runs and emits a DEPRECATED warning on stderr naming its replacement. Absent means the command is not deprecated. Sourced from REQ-F-075."
+        },
+        "replacement": {
+          "type": "string",
+          "description": "Command path or invocation to use instead of this deprecated command, such as new-sub; accompanies deprecated_in. Sourced from REQ-F-075."
+        },
+        "removed_in": {
+          "type": "string",
+          "description": "Tool version that is planned to remove this deprecated command, at least one minor version after deprecated_in; accompanies deprecated_in. Sourced from REQ-F-075."
+        },
         "output_file": {
           "type": "string",
           "enum": ["formatted", "binary", "handler", "envelope"],

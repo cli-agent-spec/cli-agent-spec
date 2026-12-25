@@ -1,0 +1,3 @@
+### Changed
+
+- REQ-F-075 criterion 1: a pre-release check replaces the startup registration error. The framework provides a command that compares the app with the last release's manifest and, in its CI mode, exits non-zero when a subcommand or flag is gone without a deprecation release, a redirect, or a new major version; a running app no longer needs an earlier command list, and a developer's mistake no longer stops the program for its users. ManifestResponse 3.22: `CommandEntry` gains the optional `introduced_in`, `deprecated_in`, `replacement`, and `removed_in`, so the manifest entry REQ-F-075's Wire Format shows validates; earlier manifests stay valid (#165)
